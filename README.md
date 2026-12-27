@@ -1,2 +1,103 @@
-# ModelCore
-From-scratch quantitative machine learning in NumPy: KNN, regularized linear and logistic regression, numerical optimization, and reproducible real-world credit-risk and property valuation studies.
+# ModelCore — Quantitative Machine Learning from First Principles
+
+[![CI](https://github.com/DimitriAntypas/ModelCore/actions/workflows/ci.yml/badge.svg)](https://github.com/DimitriAntypas/ModelCore/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)](requirements.txt)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DimitriAntypas/ModelCore/blob/main/ModelCore.ipynb)
+
+A transparent quantitative modeling toolkit implementing **K-nearest neighbors, multivariate ridge regression, and binary logistic regression from first principles in NumPy**. The project demonstrates mathematical optimization, rigorous train/validation/test separation, statistical evaluation, reproducibility, and financial applications using public historical datasets.
+
+ModelCore extends three original academic machine-learning notebooks into a unified research portfolio. Unlike an AutoML framework, the emphasis is on understanding and verifying the estimators themselves: objective functions, analytic derivatives, regularization, convergence and independent numerical parity with scikit-learn.
+
+| 3 algorithms implemented directly | 30,564 real benchmark records | 18 passing numerical tests | 6,000 held-out credit records |
+| :--- | :--- | :--- | :--- |
+| KNN, ridge, logistic | Iris + property valuation + credit default | Finite differences, model parity, data integrity | Probability-focused default evaluation |
+
+## Finance applications & results
+
+| Experiment | Holdout design | Custom model result | Baseline/reference |
+|---|---|---:|---:|
+| **Credit default** (30,000 records) | Stratified 6,000-record holdout | **0.704 ROC-AUC**, 0.489 average precision | 0.500 AUC for training prior; 0.704 matched scikit-learn |
+| **Property valuation** (414 transactions) | Final 3 transaction-month groups, 128 records | **0.621 R²**, 8.14 RMSE | 13.24 RMSE for training mean |
+| **Iris classification** (150 records) | Stratified 30-record holdout | **93.33% accuracy** | 100% prediction agreement with matched KNN |
+
+![Credit default and property valuation holdout evaluation](finance_evaluation.png)
+
+The property model reduced RMSE by **38.5%** against the training-mean baseline, in the original dataset's target units (10,000 New Taiwan dollars per ping). The credit model achieved ROC-AUC **0.704**, average precision **0.489** and Brier score **0.148** (versus 0.172 for the training-prior baseline). Its recall at the illustrative 0.5 threshold was only 21.3%, so the probability metrics and calibration matter more than raw accuracy.
+
+The results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
+
+## Methodology
+
+```mermaid
+flowchart LR
+ A["Raw dataset"] --> B["Fixed external holdout"]
+ B --> C["Training folds"]
+ C --> D["Fit scaler within each fold"]
+ D --> E["Select k or L2 via CV"]
+ E --> F["Refit NumPy estimator"]
+ B --> G["Evaluate only after selection"]
+ F --> G
+ G --> H["Matched scikit-learn and dummy baseline"]
+ G --> I["Metrics, residuals, calibration"]
+```
+
+- **KNN:** batched squared Euclidean distances, multiclass vote probabilities, deterministic tie handling and 5-fold selection of k.
+- **Ridge regression:** multivariate squared-loss optimization with L2 regularization, an unpenalized intercept and chronological validation grouped by transaction month.
+- **Logistic regression:** numerically stable sigmoid and binary negative log-likelihood, L2 regularization, stratified cross-validation and probability metrics (ROC-AUC, average precision, Brier score, log loss and calibration).
+- **Optimization:** NumPy batch gradient descent with Armijo backtracking, analytic gradients, objective history, gradient-norm stopping and finite-difference verification.
+- **Leakage-aware evaluation:** training-only median imputation and standardization in each fold; independent holdout label access only for final evaluation.
+
+![Regularized gradient descent convergence and probability calibration](optimization_diagnostics.png)
+
+The matched ridge and logistic reference predictions differ from the direct NumPy models by less than 4 × 10⁻⁷ in their respective prediction/probability units. This is implementation validation, not a claim of superior predictive performance.
+
+See [mathematical derivations](METHODOLOGY.md), [the complete evaluation](RESULTS.md), [data sources and hashes](DATASETS.md) and [machine-readable metrics](metrics.json).
+
+## Run and reproduce
+
+Python 3.12, one numerical-library thread, pinned dependencies:
+
+```bash
+git clone https://github.com/DimitriAntypas/ModelCore.git
+cd ModelCore
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest discover -v
+```
+
+**Full real-data evaluation:**
+
+```bash
+python datasets.py
+python benchmark.py --report out/results.json --plots --plot-dir out
+```
+
+The downloader retrieves original public data from UCI and validates their SHA-256 checksums. Raw datasets are not rehosted here. An offline synthetic smoke experiment also exercises the workflow:
+
+```bash
+python benchmark.py --smoke --report out/smoke.json
+```
+
+Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples and end-to-end benchmark, or use the [Colab link](https://colab.research.google.com/github/DimitriAntypas/ModelCore/blob/main/ModelCore.ipynb).
+
+## Repository map
+
+| File | Purpose |
+|---|---|
+| `models.py` | Three NumPy estimators, standardization, stable loss functions and gradient descent |
+| `datasets.py` | Verified source downloads and deterministic feature preparation |
+| `benchmark.py` | Cross-validation, holdout evaluation, reference parity, bootstrap diagnostics and figures |
+| `test_models.py` | 18 mathematical correctness and validation tests |
+| `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
+| `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
+| `archive/` | Three original, unmodified academic notebooks |
+| `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; optional full evaluation on demand |
+
+## Original project and portfolio extension
+
+**Original academic project team:** Carla Doumit, Andrew Sleiman, Georgio Sleiman and Dimitri Antypas. The three original notebooks retain their exact course context and team credits in [archive/](archive/), including the instructor-provided gradient-descent foundations referenced there.
+
+ModelCore is maintained by Dimitri Antypas. The public portfolio extension adds multivariate regularization, optimized training, numerical reference validation, finance datasets and reproducible evaluation. The original course notebook results and new portfolio experiments are intentionally kept separate.
+
+The historical credit-card data, small real-estate sample and fixed holdout splits limit external validity. The project is educational; no production-risk, fair-lending, current-market or investment-performance claim is made. Dataset licensing and attribution are documented in [DATASETS.md](DATASETS.md).

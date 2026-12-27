@@ -1,0 +1,72 @@
+# Mathematical methodology
+
+The portfolio extension uses three independent estimators implemented directly in [models.py](models.py) with NumPy. scikit-learn supplies dataset access, split protocols, evaluation metrics and reference estimators; it is not used to fit the custom models.
+
+## 1. Preprocessing
+
+For each feature, learn the median, mean and population standard deviation from the current training partition only. Replace non-finite values with the training median, and standardize:
+
+$$z_{ij} = \frac{x_{ij} - \mu_j}{s_j}.$$
+
+An entirely missing feature is filled with zero; a zero-variance scale is replaced by 1. No held-out feature or target is used to fit these statistics. Every validation fold repeats this process using its own training rows.
+
+## 2. K-nearest neighbors
+
+For standardized feature vectors, rank training observations using squared Euclidean distance:
+
+$$d^2(\mathbf{x},\mathbf{z}_i) = \sum_{j=1}^{p}(x_j-z_{ij})^2.$$
+
+Square roots are unnecessary for ranking. The model uses stable distance sorting within batches and equal-weight voting. Class probabilities are the empirical fractions of the selected neighbors:
+
+$$\widehat{P}(Y=c\mid\mathbf{x})= \frac{1}{k}\sum_{i\in\mathcal{N}_k(\mathbf{x})}\mathbb{1}(y_i=c).$$
+
+The selected class maximizes this fraction; ties resolve deterministically by sorted class order. Choose $k$ from 1, 3, 5, 7, 9, 11 using five stratified folds on the 120 training observations. The 30-row Iris holdout remains separate.
+
+## 3. Multivariate ridge regression
+
+Given a centered/scaled feature matrix $X$, coefficient vector $w$ and unpenalized intercept $b$, predict $\widehat{y}=Xw+b$. Optimize:
+
+$$J(w,b)=\frac{1}{2n}\lVert Xw+b-y\rVert_2^2+\frac{\lambda}{2}\lVert w\rVert_2^2.$$
+
+Let $r=Xw+b-y$. The gradients are:
+
+$$\nabla_wJ=\frac{X^Tr}{n}+\lambda w,\quad\frac{\partial J}{\partial b}=\frac{1}{n}\sum_i r_i.$$
+
+L2 regularization discourages large coefficients without penalizing the intercept. The matching scikit-learn Ridge objective uses $\alpha=n\lambda$. Select $\lambda\in\{0.001,0.01,0.1,1\}$ by mean RMSE across four expanding-window validation splits grouped by transaction month. The final three distinct months are reserved as the out-of-time holdout, with no month overlap.
+
+## 4. Binary logistic regression
+
+For default indicator $y_i\in\{0,1\}$, define a linear score $z_i=b+x_i^Tw$ and probability $p_i=\sigma(z_i)=1/(1+e^{-z_i})$. Minimize regularized mean negative log-likelihood:
+
+$$J(w,b)=\frac{1}{n}\sum_{i=1}^n\left[\log(1+e^{z_i})-y_i z_i\right]+\frac{\lambda}{2}\lVert w\rVert_2^2.$$
+
+The derivatives are:
+
+$$\nabla_wJ=\frac{X^T(p-y)}{n}+\lambda w,\quad\frac{\partial J}{\partial b}=\frac{1}{n}\sum_i(p_i-y_i).$$
+
+Use stable NumPy `logaddexp` for softplus and sigmoid, avoiding overflow at extreme logits. For matching scikit-learn logistic regression, set $C=1/(n\lambda)$ and solve using L-BFGS. Choose the penalty on mean held-out-fold log loss (five stratified folds within the training data), then refit on all training rows. In this historical dataset the held-out customers are random, not time-ordered. The operating threshold is fixed at 0.5 for diagnosis; there is no cost-optimized or production decision rule.
+
+### Probability-focused evaluation
+
+- **ROC-AUC** tests ranking/discrimination, distinct from a binary decision threshold.
+- **Average precision** evaluates the precision–recall trade-off; the no-skill level is approximately default prevalence.
+- **Brier score** averages $(p_i-y_i)^2$, assessing probabilistic error.
+- **Log loss** penalizes confidently incorrect probabilities.
+- **Calibration curves** compare mean forecast probability with observed frequency by quantile bin.
+- **Recall and precision** at the fixed 0.5 threshold show the practical limitations of that illustrative operating point.
+
+## 5. Optimization and testing
+
+For both gradient models, update $\theta_{t+1}=\theta_t-\eta_t\nabla J(\theta_t)$. Armijo backtracking accepts a step only if:
+
+$$J(\theta_t-\eta_t g_t)\leq J(\theta_t)-c\eta_t\lVert g_t\rVert_2^2,\quad c=10^{-4}.$$
+
+Halve the step if the criterion fails, cautiously expand the previous accepted step, and stop on gradient norm tolerance, iteration cap or a stalled line search. The implementation records the objective sequence and final convergence diagnostics.
+
+Numerical tests check both analytic gradients with central finite differences, stable sigmoid and loss evaluation, optimizer descent, exact recovery of a noiseless regression, matched reference prediction/probability parity, deterministic KNN ties, train-only standardization and temporal group separation.
+
+## 6. Interpretation and boundaries
+
+Parity against a matched scikit-learn model is a correctness test, not a claim of predictive superiority. The dummy models provide predictive baselines (training mean property value, majority Iris class, and training default prevalence). The 250-resample bootstrap uses fixed holdout rows and a fixed fitted model, providing descriptive conditional uncertainty; it does not incorporate model-selection uncertainty or temporal/spatial dependence.
+
+These are historical academic benchmarks, not current financial forecasts, production credit scores, or a recommendation to approve or deny credit.

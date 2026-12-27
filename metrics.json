@@ -1,0 +1,407 @@
+{
+  "purpose": "Educational retrospective validation; not deployable lending or valuation advice.",
+  "smoke": false,
+  "seed": 42,
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "threads": 1
+  },
+  "knn": {
+    "dataset": "Iris",
+    "rows": 150,
+    "features": 4,
+    "training_rows": 120,
+    "holdout_rows": 30,
+    "split": "Stratified 80/20, seed 42",
+    "cv": "5-fold stratified, training only",
+    "selection_metric": "accuracy",
+    "selected_k": 3,
+    "cv_scores": [
+      {
+        "parameter": 1,
+        "fold_scores": [
+          0.9166666666666666,
+          0.9583333333333334,
+          0.9583333333333334,
+          0.9583333333333334,
+          0.9166666666666666
+        ],
+        "mean_score": 0.9416666666666668,
+        "std_score": 0.020412414523193187
+      },
+      {
+        "parameter": 3,
+        "fold_scores": [
+          0.9583333333333334,
+          1.0,
+          0.9583333333333334,
+          0.9583333333333334,
+          0.9583333333333334
+        ],
+        "mean_score": 0.9666666666666668,
+        "std_score": 0.016666666666666653
+      },
+      {
+        "parameter": 5,
+        "fold_scores": [
+          0.9583333333333334,
+          1.0,
+          0.9583333333333334,
+          0.9166666666666666,
+          0.9583333333333334
+        ],
+        "mean_score": 0.9583333333333334,
+        "std_score": 0.026352313834736508
+      },
+      {
+        "parameter": 7,
+        "fold_scores": [
+          0.9166666666666666,
+          0.9583333333333334,
+          0.9166666666666666,
+          0.9583333333333334,
+          0.9166666666666666
+        ],
+        "mean_score": 0.9333333333333333,
+        "std_score": 0.020412414523193187
+      },
+      {
+        "parameter": 9,
+        "fold_scores": [
+          0.9166666666666666,
+          1.0,
+          0.9583333333333334,
+          0.9583333333333334,
+          0.9583333333333334
+        ],
+        "mean_score": 0.9583333333333334,
+        "std_score": 0.026352313834736508
+      },
+      {
+        "parameter": 11,
+        "fold_scores": [
+          0.9583333333333334,
+          1.0,
+          0.875,
+          0.9583333333333334,
+          0.9583333333333334
+        ],
+        "mean_score": 0.95,
+        "std_score": 0.04082482904638631
+      }
+    ],
+    "custom_metrics": {
+      "accuracy": 0.9333333333333333,
+      "balanced_accuracy": 0.9333333333333332,
+      "macro_f1": 0.9326599326599326
+    },
+    "reference_metrics": {
+      "accuracy": 0.9333333333333333,
+      "balanced_accuracy": 0.9333333333333332,
+      "macro_f1": 0.9326599326599326
+    },
+    "dummy_metrics": {
+      "accuracy": 0.3333333333333333,
+      "balanced_accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666
+    },
+    "prediction_agreement": 1.0
+  },
+  "estate": {
+    "dataset": "UCI Real Estate Valuation",
+    "split": "Final three transaction-month groups held out",
+    "cv": "4 expanding-window splits by transaction-month group",
+    "training_month_groups": [
+      2012.666667,
+      2012.75,
+      2012.833333,
+      2012.916667,
+      2013.0,
+      2013.083333,
+      2013.166667,
+      2013.25,
+      2013.333333
+    ],
+    "holdout_month_groups": [
+      2013.416667,
+      2013.5,
+      2013.583333
+    ],
+    "target_units": "10,000 NTD per ping",
+    "rows": 414,
+    "features": 5,
+    "feature_names": [
+      "X2 house age",
+      "log(1 + MRT distance)",
+      "X4 number of convenience stores",
+      "X5 latitude",
+      "X6 longitude"
+    ],
+    "training_rows": 286,
+    "holdout_rows": 128,
+    "selected_l2": 0.001,
+    "selection_metric": "rmse",
+    "cv_scores": [
+      {
+        "parameter": 0.001,
+        "fold_scores": [
+          9.764906462330305,
+          6.262791459772753,
+          7.8069159559513714,
+          17.141663031930843
+        ],
+        "mean_score": 10.244069227496318,
+        "std_score": 4.171231412283046,
+        "folds_converged": 4
+      },
+      {
+        "parameter": 0.01,
+        "fold_scores": [
+          9.758757716661993,
+          6.264517364036943,
+          7.8254948809284,
+          17.165980621442227
+        ],
+        "mean_score": 10.253687645767391,
+        "std_score": 4.178347444150192,
+        "folds_converged": 4
+      },
+      {
+        "parameter": 0.1,
+        "fold_scores": [
+          9.714027538166288,
+          6.290342623925487,
+          7.994558114273982,
+          17.36574095530785
+        ],
+        "mean_score": 10.3411673079184,
+        "std_score": 4.232425266515223,
+        "folds_converged": 4
+      },
+      {
+        "parameter": 1.0,
+        "fold_scores": [
+          9.998301590885662,
+          6.901834879999363,
+          9.130246453174836,
+          18.32759127061845
+        ],
+        "mean_score": 11.089493548669576,
+        "std_score": 4.3288535672769966,
+        "folds_converged": 4
+      }
+    ],
+    "custom_metrics": {
+      "rmse": 8.139180896653949,
+      "mae": 5.588136975296825,
+      "r2": 0.6206559976610674
+    },
+    "reference_metrics": {
+      "rmse": 8.139180898104529,
+      "mae": 5.5881369683831394,
+      "r2": 0.6206559975258525
+    },
+    "dummy_metrics": {
+      "rmse": 13.239507714942564,
+      "mae": 10.856370192307693,
+      "r2": -0.00372673972828097
+    },
+    "max_prediction_difference": 3.761642091149042e-07,
+    "optimization": {
+      "iterations": 71,
+      "gradient_norm": 7.958588633514945e-08,
+      "stop_reason": "gradient_tolerance",
+      "converged": true
+    },
+    "rmse_bootstrap_95_ci": {
+      "lower": 6.204599932755116,
+      "upper": 9.800918101614437,
+      "resamples": 250,
+      "method": "IID holdout-row percentile bootstrap"
+    },
+    "standardized_coefficients": {
+      "X2 house age": -2.7786399768717795,
+      "log(1 + MRT distance)": -6.864946163499067,
+      "X4 number of convenience stores": 1.0555905358094106,
+      "X5 latitude": 4.221137173901642,
+      "X6 longitude": 0.2945289865290901
+    }
+  },
+  "credit": {
+    "dataset": "UCI Default of Credit Card Clients",
+    "excluded_variables": [
+      "ID",
+      "SEX",
+      "EDUCATION",
+      "MARRIAGE",
+      "AGE"
+    ],
+    "rows": 30000,
+    "features": 19,
+    "feature_names": [
+      "LIMIT_BAL",
+      "PAY_0",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6",
+      "BILL_AMT1",
+      "BILL_AMT2",
+      "BILL_AMT3",
+      "BILL_AMT4",
+      "BILL_AMT5",
+      "BILL_AMT6",
+      "PAY_AMT1",
+      "PAY_AMT2",
+      "PAY_AMT3",
+      "PAY_AMT4",
+      "PAY_AMT5",
+      "PAY_AMT6"
+    ],
+    "training_rows": 24000,
+    "holdout_rows": 6000,
+    "split": "Stratified 80/20, seed 42",
+    "cv": "5-fold stratified, training only",
+    "training_default_rate": 0.22120833333333334,
+    "holdout_default_rate": 0.22116666666666668,
+    "selected_l2": 0.01,
+    "selection_metric": "log loss",
+    "cv_scores": [
+      {
+        "parameter": 0.001,
+        "fold_scores": [
+          0.4600495452404969,
+          0.46139689647711646,
+          0.47459326408245545,
+          0.4655381095561815,
+          0.47010977697226136
+        ],
+        "mean_score": 0.4663375184657023,
+        "std_score": 0.005421709646383972,
+        "folds_converged": 5
+      },
+      {
+        "parameter": 0.01,
+        "fold_scores": [
+          0.460600233643935,
+          0.46142820052922456,
+          0.4737656773335896,
+          0.465963755832092,
+          0.4696594289880244
+        ],
+        "mean_score": 0.46628345926537307,
+        "std_score": 0.0049670023139308595,
+        "folds_converged": 5
+      },
+      {
+        "parameter": 0.1,
+        "fold_scores": [
+          0.46719959114493564,
+          0.4673131902347698,
+          0.4769693450163713,
+          0.4717605835894661,
+          0.4728788177971151
+        ],
+        "mean_score": 0.4712243055565316,
+        "std_score": 0.003674932174421504,
+        "folds_converged": 5
+      },
+      {
+        "parameter": 1.0,
+        "fold_scores": [
+          0.4940551847065763,
+          0.4939942350475022,
+          0.49780457869337813,
+          0.4962419344819553,
+          0.4956715140667274
+        ],
+        "mean_score": 0.49555348939922783,
+        "std_score": 0.0014304880670390212,
+        "folds_converged": 5
+      }
+    ],
+    "custom_metrics": {
+      "accuracy": 0.8053333333333333,
+      "balanced_accuracy": 0.5930939994075217,
+      "macro_f1": 0.6059418215384283,
+      "roc_auc": 0.703976538891427,
+      "average_precision": 0.48925924473166005,
+      "brier_score": 0.14762722174256881,
+      "log_loss": 0.4724075375605486,
+      "recall": 0.21250941974378296,
+      "precision": 0.6962962962962963
+    },
+    "reference_metrics": {
+      "accuracy": 0.8053333333333333,
+      "balanced_accuracy": 0.5930939994075217,
+      "macro_f1": 0.6059418215384283,
+      "roc_auc": 0.703976538891427,
+      "average_precision": 0.48925924473166005,
+      "brier_score": 0.14762722138393133,
+      "log_loss": 0.4724075361005113,
+      "recall": 0.21250941974378296,
+      "precision": 0.6962962962962963
+    },
+    "dummy_metrics": {
+      "accuracy": 0.7788333333333334,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.43783378618945,
+      "roc_auc": 0.5,
+      "average_precision": 0.22116666666666668,
+      "brier_score": 0.17225197395833333,
+      "log_loss": 0.5283806163162026,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "max_probability_difference": 2.1612865200304476e-07,
+    "optimization": {
+      "iterations": 335,
+      "gradient_norm": 9.689266345561337e-09,
+      "stop_reason": "gradient_tolerance",
+      "converged": true
+    },
+    "roc_auc_bootstrap_95_ci": {
+      "lower": 0.6851210754384583,
+      "upper": 0.7238569927045178,
+      "resamples": 250,
+      "method": "IID holdout-row percentile bootstrap"
+    },
+    "standardized_coefficients": {
+      "LIMIT_BAL": -0.09392942974030108,
+      "PAY_0": 0.6017056582361932,
+      "PAY_2": 0.111384239191015,
+      "PAY_3": 0.09628288543570543,
+      "PAY_4": 0.05849443900905985,
+      "PAY_5": 0.010305403461054246,
+      "PAY_6": 0.02281212330600918,
+      "BILL_AMT1": -0.13305913693580707,
+      "BILL_AMT2": -0.03011498814425837,
+      "BILL_AMT3": -0.01020553573439834,
+      "BILL_AMT4": 0.018376481462638847,
+      "BILL_AMT5": 0.021638884388142418,
+      "BILL_AMT6": 0.01677903336985745,
+      "PAY_AMT1": -0.14194951194808433,
+      "PAY_AMT2": -0.13746909268898103,
+      "PAY_AMT3": -0.041417667027182234,
+      "PAY_AMT4": -0.04529977779436057,
+      "PAY_AMT5": -0.033506616438723144,
+      "PAY_AMT6": -0.03694215766720186
+    }
+  },
+  "wall_seconds": 15.88,
+  "datasets": {
+    "credit": {
+      "source": "https://doi.org/10.24432/C55S3H",
+      "source_spreadsheet_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+    },
+    "estate": {
+      "source": "https://doi.org/10.24432/C5J30W",
+      "source_spreadsheet_sha256": "597d72fcc6c0539e6035a033ddb387db48fff3fb1f3c98fee31fe081c64a9059"
+    }
+  }
+}
