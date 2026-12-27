@@ -1,6 +1,6 @@
 # Original course notebooks
 
-Preserved unchanged from the original four-person academic team project: Carla Doumit, Andrew Sleiman, Georgio Sleiman and Dimitri Antypas.
+**Original developer: Dimitri Antypas.** Original academic code and historical outputs are preserved; only the author headings have been updated.
 
 - [KNN / Iris](1_KNN.ipynb)
 - [Single-variable linear regression / Ames Housing](2_Linear_Regression.ipynb)
