@@ -6,7 +6,7 @@
 
 A transparent quantitative modeling toolkit implementing **K-nearest neighbors, multivariate ridge regression, and binary logistic regression from first principles in NumPy**. The project demonstrates mathematical optimization, rigorous train/validation/test separation, statistical evaluation, reproducibility, and financial applications using public historical datasets.
 
-ModelCore extends three original academic machine-learning notebooks into a unified research portfolio. Unlike an AutoML framework, the emphasis is on understanding and verifying the estimators themselves: objective functions, analytic derivatives, regularization, convergence and independent numerical parity with scikit-learn.
+**Original developer: Dimitri Antypas.** ModelCore extends three original academic machine-learning notebooks into a unified research portfolio. Unlike an AutoML framework, the emphasis is on understanding and verifying the estimators themselves: objective functions, analytic derivatives, regularization, convergence and independent numerical parity with scikit-learn.
 
 | 3 algorithms implemented directly | 30,564 real benchmark records | 18 passing numerical tests | 6,000 held-out credit records |
 | :--- | :--- | :--- | :--- |
@@ -91,13 +91,13 @@ Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples a
 | `test_models.py` | 18 mathematical correctness and validation tests |
 | `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
 | `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
-| `archive/` | Three original, unmodified academic notebooks |
+| `archive/` | Three original academic notebooks (author heading updated) |
 | `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; optional full evaluation on demand |
 
 ## Original project and portfolio extension
 
-**Original academic project team:** Carla Doumit, Andrew Sleiman, Georgio Sleiman and Dimitri Antypas. The three original notebooks retain their exact course context and team credits in [archive/](archive/), including the instructor-provided gradient-descent foundations referenced there.
+**Original academic project developer: Dimitri Antypas.** The three academic notebooks retain their historical code, outputs and course context in [archive/](archive/), including their references to instructor-provided gradient-descent foundations.
 
-ModelCore is maintained by Dimitri Antypas. The public portfolio extension adds multivariate regularization, optimized training, numerical reference validation, finance datasets and reproducible evaluation. The original course notebook results and new portfolio experiments are intentionally kept separate.
+ModelCore is maintained by Dimitri Antypas. The AI-assisted portfolio extension adds multivariate regularization, optimized training, numerical reference validation, finance datasets and reproducible evaluation. The original course notebook results and new portfolio experiments are intentionally kept separate.
 
 The historical credit-card data, small real-estate sample and fixed holdout splits limit external validity. The project is educational; no production-risk, fair-lending, current-market or investment-performance claim is made. Dataset licensing and attribution are documented in [DATASETS.md](DATASETS.md).

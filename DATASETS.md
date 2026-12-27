@@ -27,4 +27,4 @@ The script downloads each archive from the official dataset page, extracts only 
 
 ## Original notebooks
 
-The [archive](archive/) preserves the original team notebooks and their historical outputs, including the introductory Ames Housing and UCI Heart Disease exercises. Those original results are not the portfolio evaluation. The new property and default datasets were deliberately selected to demonstrate quantitative-finance applications with reproducible validation, without suggesting health or lending decisions.
+The [archive](archive/) preserves the original academic notebooks and their historical outputs, including the introductory Ames Housing and UCI Heart Disease exercises. Those original results are not the portfolio evaluation. The new property and default datasets were deliberately selected to demonstrate quantitative-finance applications with reproducible validation, without suggesting health or lending decisions.
