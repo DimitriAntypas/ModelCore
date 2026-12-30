@@ -15,7 +15,7 @@ DATASETS = {
     "bankruptcy": {
         "url": "https://archive.ics.uci.edu/static/public/572/taiwanese+bankruptcy+prediction.zip",
         "filename": "data.csv",
-        "sha256": None,  # Record the actual source digest; pin after independent verification.
+        "sha256": "67bf2e7c75490f7ad3f76bbce57d49cdc25967cdab607527b94f944863fa14d8",
         "doi": "https://doi.org/10.24432/C5004D",
     },
     "credit": {
@@ -47,12 +47,12 @@ def require_dataset(name, data_dir=ROOT/"data", download=False):
             archive = response.read()
         with zipfile.ZipFile(io.BytesIO(archive)) as zf:
             payload = zf.read(info["filename"])
-        if info["sha256"] is not None and checksum(payload) != info["sha256"]:
+        if checksum(payload) != info["sha256"]:
             raise ValueError(f"{name}: source file checksum changed; inspect upstream data.")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(payload)
-    if info["sha256"] is not None and checksum(path.read_bytes()) != info["sha256"]:
-        raise ValueError(f"{name}: source spreadsheet SHA-256 differs from recorded version")
+    if checksum(path.read_bytes()) != info["sha256"]:
+        raise ValueError(f"{name}: source file SHA-256 differs from recorded version")
     return path
 
 

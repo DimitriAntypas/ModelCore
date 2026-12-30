@@ -8,7 +8,7 @@ A transparent quantitative modeling toolkit implementing **K-nearest neighbors, 
 
 **Original developer: Dimitri Antypas.** ModelCore extends three original academic machine-learning notebooks into a unified research portfolio. Unlike an AutoML framework, the emphasis is on understanding and verifying the estimators themselves: objective functions, analytic derivatives, regularization, convergence and independent numerical parity with scikit-learn.
 
-| 3 algorithms implemented directly | 37,233 records across source datasets | 18 previously passing numerical tests | 6,000 held-out credit records |
+| 3 algorithms implemented directly | 37,233 records across source datasets | 18 passing numerical tests | 6,000 held-out credit records |
 | :--- | :--- | :--- | :--- |
 | KNN, ridge, logistic | Corporate bankruptcy + property valuation + credit default | Finite differences, model parity, data integrity | Probability-focused default evaluation |
 
@@ -18,13 +18,13 @@ A transparent quantitative modeling toolkit implementing **K-nearest neighbors, 
 |---|---|---:|---:|
 | **Credit default** (30,000 records) | Stratified 6,000-record holdout | **0.704 ROC-AUC**, 0.489 average precision | 0.500 AUC for training prior; 0.704 matched scikit-learn |
 | **Property valuation** (414 transactions) | Final 3 transaction-month groups, 128 records | **0.621 R²**, 8.14 RMSE | 13.24 RMSE for training mean |
-| **Corporate bankruptcy** (6,819 records) | Stratified 20% holdout | Pending verified full-data run | Training prevalence and matched KNN |
+| **Corporate bankruptcy** (6,819 records) | Stratified 1,364-record holdout | **0.921 ROC-AUC**, 0.362 average precision | 0.0323 baseline average precision; exact scikit-learn parity |
 
 ![Credit default and property valuation holdout evaluation](finance_evaluation.png)
 
 The property model reduced RMSE by **38.5%** against the training-mean baseline, in the original dataset's target units (10,000 New Taiwan dollars per ping). The credit model achieved ROC-AUC **0.704**, average precision **0.489** and Brier score **0.148** (versus 0.172 for the training-prior baseline). Its recall at the illustrative 0.5 threshold was only 21.3%, so the probability metrics and calibration matter more than raw accuracy.
 
-The corporate bankruptcy experiment uses historical Taiwanese financial indicators (1999–2009), not consumer payment records. Its results are pending full-data verification. The two previously recorded regression results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
+The corporate bankruptcy experiment uses historical Taiwanese financial indicators (1999–2009), not consumer payment records. On the 1,364-record holdout (44 bankruptcies), KNN achieved ROC-AUC 0.921 and average precision 0.362 versus 0.0323 for the prevalence-only baseline. The selected k was 51, the largest candidate in the tested grid; larger values remain unexplored. Neighbor-vote probabilities matched scikit-learn exactly. At the illustrative 0.5 threshold it detected **zero bankruptcies**: this is a risk-ranking experiment, not a validated decision rule. All three results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
 
 ## Methodology
 
@@ -51,7 +51,9 @@ flowchart LR
 
 The matched ridge and logistic reference predictions differ from the direct NumPy models by less than 4 × 10⁻⁷ in their respective prediction/probability units. This is implementation validation, not a claim of superior predictive performance.
 
-The checked-in regression metrics and plots are from the prior verified run; rerun the benchmark for the complete three-study report and bankruptcy curves.
+![KNN training-fold model selection](bankruptcy_cv.svg)
+
+All three experiments were reproduced on 30 December 2026 in [GitHub Actions](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657); the complete measured results are checked into `metrics.json`. The original regression illustrations remain representative of the earlier run. The [validation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657/artifacts/18242859467) contains the newly generated ROC and precision–recall figures and the complete report; rerun the benchmark locally to regenerate them.
 
 See [mathematical derivations](METHODOLOGY.md), [the complete evaluation](RESULTS.md), [data sources and hashes](DATASETS.md) and [machine-readable metrics](metrics.json).
 
@@ -75,7 +77,7 @@ python datasets.py
 python benchmark.py --report out/results.json --plots --plot-dir out
 ```
 
-The downloader retrieves original public data from UCI; existing spreadsheet digests are pinned, and the bankruptcy CSV digest is recorded with the run pending independent pinning. Raw datasets are not rehosted here. An offline synthetic smoke experiment also exercises the workflow:
+The downloader retrieves original public data from UCI and validates all three source files against pinned SHA-256 digests. Raw datasets are not rehosted here. An offline synthetic smoke experiment also exercises the workflow:
 
 ```bash
 python benchmark.py --smoke --report out/smoke.json
@@ -94,7 +96,7 @@ Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples a
 | `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
 | `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
 | `archive/` | Two original regression notebooks (author heading updated) |
-| `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; optional full evaluation on demand |
+| `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; full evaluation on pull requests and main pushes, also available on demand |
 
 ## Original project and portfolio extension
 
