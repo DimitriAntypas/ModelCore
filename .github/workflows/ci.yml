@@ -22,13 +22,14 @@ jobs:
         run: python -m unittest discover -v
       - name: Reproduce offline smoke experiment
         run: python benchmark.py --smoke --report ci_results.json
-      - name: Reproduce full finance evaluation (manual opt-in)
-        if: github.event_name == 'workflow_dispatch' && inputs.full_finance
+      - name: Reproduce full finance evaluation
+        if: (github.event_name == 'workflow_dispatch' && inputs.full_finance) || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         run: |
           python datasets.py
           python benchmark.py --report out/full_results.json --plots --plot-dir out
+          python -c 'import json; r=json.load(open("out/full_results.json")); k=r["knn"]; assert k["rows"]==6819 and k["holdout_rows"]==1364; assert k["max_probability_difference"]<1e-12, k["max_probability_difference"]; print("VALIDATED_REPORT="+json.dumps(r,separators=(",",":")))'
       - name: Archive full finance evaluation
-        if: github.event_name == 'workflow_dispatch' && inputs.full_finance
+        if: (github.event_name == 'workflow_dispatch' && inputs.full_finance) || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v4
         with:
           name: modelcore-finance-evaluation

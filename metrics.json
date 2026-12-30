@@ -11,105 +11,229 @@
     "threads": 1
   },
   "knn": {
-    "dataset": "Iris",
-    "rows": 150,
-    "features": 4,
-    "training_rows": 120,
-    "holdout_rows": 30,
+    "dataset": "UCI Taiwanese Bankruptcy Prediction",
+    "rows": 6819,
+    "features": 95,
+    "feature_names": [
+      "ROA(C) before interest and depreciation before interest",
+      "ROA(A) before interest and % after tax",
+      "ROA(B) before interest and depreciation after tax",
+      "Operating Gross Margin",
+      "Realized Sales Gross Margin",
+      "Operating Profit Rate",
+      "Pre-tax net Interest Rate",
+      "After-tax net Interest Rate",
+      "Non-industry income and expenditure/revenue",
+      "Continuous interest rate (after tax)",
+      "Operating Expense Rate",
+      "Research and development expense rate",
+      "Cash flow rate",
+      "Interest-bearing debt interest rate",
+      "Tax rate (A)",
+      "Net Value Per Share (B)",
+      "Net Value Per Share (A)",
+      "Net Value Per Share (C)",
+      "Persistent EPS in the Last Four Seasons",
+      "Cash Flow Per Share",
+      "Revenue Per Share (Yuan ¥)",
+      "Operating Profit Per Share (Yuan ¥)",
+      "Per Share Net profit before tax (Yuan ¥)",
+      "Realized Sales Gross Profit Growth Rate",
+      "Operating Profit Growth Rate",
+      "After-tax Net Profit Growth Rate",
+      "Regular Net Profit Growth Rate",
+      "Continuous Net Profit Growth Rate",
+      "Total Asset Growth Rate",
+      "Net Value Growth Rate",
+      "Total Asset Return Growth Rate Ratio",
+      "Cash Reinvestment %",
+      "Current Ratio",
+      "Quick Ratio",
+      "Interest Expense Ratio",
+      "Total debt/Total net worth",
+      "Debt ratio %",
+      "Net worth/Assets",
+      "Long-term fund suitability ratio (A)",
+      "Borrowing dependency",
+      "Contingent liabilities/Net worth",
+      "Operating profit/Paid-in capital",
+      "Net profit before tax/Paid-in capital",
+      "Inventory and accounts receivable/Net value",
+      "Total Asset Turnover",
+      "Accounts Receivable Turnover",
+      "Average Collection Days",
+      "Inventory Turnover Rate (times)",
+      "Fixed Assets Turnover Frequency",
+      "Net Worth Turnover Rate (times)",
+      "Revenue per person",
+      "Operating profit per person",
+      "Allocation rate per person",
+      "Working Capital to Total Assets",
+      "Quick Assets/Total Assets",
+      "Current Assets/Total Assets",
+      "Cash/Total Assets",
+      "Quick Assets/Current Liability",
+      "Cash/Current Liability",
+      "Current Liability to Assets",
+      "Operating Funds to Liability",
+      "Inventory/Working Capital",
+      "Inventory/Current Liability",
+      "Current Liabilities/Liability",
+      "Working Capital/Equity",
+      "Current Liabilities/Equity",
+      "Long-term Liability to Current Assets",
+      "Retained Earnings to Total Assets",
+      "Total income/Total expense",
+      "Total expense/Assets",
+      "Current Asset Turnover Rate",
+      "Quick Asset Turnover Rate",
+      "Working capitcal Turnover Rate",
+      "Cash Turnover Rate",
+      "Cash Flow to Sales",
+      "Fixed Assets to Assets",
+      "Current Liability to Liability",
+      "Current Liability to Equity",
+      "Equity to Long-term Liability",
+      "Cash Flow to Total Assets",
+      "Cash Flow to Liability",
+      "CFO to Assets",
+      "Cash Flow to Equity",
+      "Current Liability to Current Assets",
+      "Liability-Assets Flag",
+      "Net Income to Total Assets",
+      "Total assets to GNP price",
+      "No-credit Interval",
+      "Gross Profit to Sales",
+      "Net Income to Stockholder's Equity",
+      "Liability to Equity",
+      "Degree of Financial Leverage (DFL)",
+      "Interest Coverage Ratio (Interest expense to EBIT)",
+      "Net Income Flag",
+      "Equity to Liability"
+    ],
+    "training_rows": 5455,
+    "holdout_rows": 1364,
     "split": "Stratified 80/20, seed 42",
     "cv": "5-fold stratified, training only",
-    "selection_metric": "accuracy",
-    "selected_k": 3,
+    "training_bankruptcy_rate": 0.03226397800183318,
+    "holdout_bankruptcy_rate": 0.03225806451612903,
+    "selection_metric": "average precision",
+    "selected_k": 51,
     "cv_scores": [
-      {
-        "parameter": 1,
-        "fold_scores": [
-          0.9166666666666666,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9166666666666666
-        ],
-        "mean_score": 0.9416666666666668,
-        "std_score": 0.020412414523193187
-      },
       {
         "parameter": 3,
         "fold_scores": [
-          0.9583333333333334,
-          1.0,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9583333333333334
+          0.1932984719271346,
+          0.17190659475404246,
+          0.16907615975312712,
+          0.15392941138256935,
+          0.15867588931804974
         ],
-        "mean_score": 0.9666666666666668,
-        "std_score": 0.016666666666666653
+        "mean_score": 0.16937730542698465,
+        "std_score": 0.013651871205727079
       },
       {
         "parameter": 5,
         "fold_scores": [
-          0.9583333333333334,
-          1.0,
-          0.9583333333333334,
-          0.9166666666666666,
-          0.9583333333333334
+          0.22332345320429645,
+          0.21178552800887118,
+          0.2819370475555275,
+          0.23383320339294575,
+          0.21842882572069994
         ],
-        "mean_score": 0.9583333333333334,
-        "std_score": 0.026352313834736508
-      },
-      {
-        "parameter": 7,
-        "fold_scores": [
-          0.9166666666666666,
-          0.9583333333333334,
-          0.9166666666666666,
-          0.9583333333333334,
-          0.9166666666666666
-        ],
-        "mean_score": 0.9333333333333333,
-        "std_score": 0.020412414523193187
+        "mean_score": 0.23386161157646818,
+        "std_score": 0.025091135799050722
       },
       {
         "parameter": 9,
         "fold_scores": [
-          0.9166666666666666,
-          1.0,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9583333333333334
+          0.2525598941440073,
+          0.2827539300378334,
+          0.29109576678372634,
+          0.26537575723676,
+          0.22547307146178291
         ],
-        "mean_score": 0.9583333333333334,
-        "std_score": 0.026352313834736508
+        "mean_score": 0.26345168393282203,
+        "std_score": 0.023244268839755368
       },
       {
-        "parameter": 11,
+        "parameter": 15,
         "fold_scores": [
-          0.9583333333333334,
-          1.0,
-          0.875,
-          0.9583333333333334,
-          0.9583333333333334
+          0.28535307501692553,
+          0.3128088457627812,
+          0.27932364127867443,
+          0.27194610519764584,
+          0.2677825649830168
         ],
-        "mean_score": 0.95,
-        "std_score": 0.04082482904638631
+        "mean_score": 0.2834428464478087,
+        "std_score": 0.015877016187611313
+      },
+      {
+        "parameter": 25,
+        "fold_scores": [
+          0.31824601147834736,
+          0.36197780619820175,
+          0.31313278993592425,
+          0.3233066819203021,
+          0.30431228360105017
+        ],
+        "mean_score": 0.3241951146267651,
+        "std_score": 0.019906857715317385
+      },
+      {
+        "parameter": 51,
+        "fold_scores": [
+          0.34095865481644533,
+          0.38679540153490705,
+          0.32116394789644864,
+          0.36602619448241736,
+          0.30785815129194083
+        ],
+        "mean_score": 0.3445604700044318,
+        "std_score": 0.028816652432299417
       }
     ],
     "custom_metrics": {
-      "accuracy": 0.9333333333333333,
-      "balanced_accuracy": 0.9333333333333332,
-      "macro_f1": 0.9326599326599326
+      "accuracy": 0.967741935483871,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.4918032786885246,
+      "roc_auc": 0.9207902892561983,
+      "average_precision": 0.3617379310163895,
+      "brier_score": 0.025472663908873303,
+      "log_loss": 0.11413966025776402,
+      "recall": 0,
+      "precision": 0
     },
     "reference_metrics": {
-      "accuracy": 0.9333333333333333,
-      "balanced_accuracy": 0.9333333333333332,
-      "macro_f1": 0.9326599326599326
+      "accuracy": 0.967741935483871,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.4918032786885246,
+      "roc_auc": 0.9207902892561983,
+      "average_precision": 0.3617379310163895,
+      "brier_score": 0.025472663908873303,
+      "log_loss": 0.11413966025776402,
+      "recall": 0,
+      "precision": 0
     },
     "dummy_metrics": {
-      "accuracy": 0.3333333333333333,
-      "balanced_accuracy": 0.3333333333333333,
-      "macro_f1": 0.16666666666666666
+      "accuracy": 0.967741935483871,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.4918032786885246,
+      "roc_auc": 0.5,
+      "average_precision": 0.03225806451612903,
+      "brier_score": 0.031217481824771607,
+      "log_loss": 0.14250586795276354,
+      "recall": 0,
+      "precision": 0
     },
-    "prediction_agreement": 1.0
+    "prediction_agreement": 1,
+    "max_probability_difference": 0,
+    "average_precision_bootstrap_95_ci": {
+      "lower": 0.2309904279483248,
+      "upper": 0.5061864754914156,
+      "resamples": 250,
+      "method": "IID holdout-row percentile bootstrap"
+    }
   },
   "estate": {
     "dataset": "UCI Real Estate Valuation",
@@ -120,7 +244,7 @@
       2012.75,
       2012.833333,
       2012.916667,
-      2013.0,
+      2013,
       2013.083333,
       2013.166667,
       2013.25,
@@ -149,86 +273,86 @@
       {
         "parameter": 0.001,
         "fold_scores": [
-          9.764906462330305,
-          6.262791459772753,
+          9.764906440158486,
+          6.2627914602824575,
           7.8069159559513714,
-          17.141663031930843
+          17.141663041115528
         ],
-        "mean_score": 10.244069227496318,
-        "std_score": 4.171231412283046,
+        "mean_score": 10.244069224376961,
+        "std_score": 4.171231416595133,
         "folds_converged": 4
       },
       {
         "parameter": 0.01,
         "fold_scores": [
           9.758757716661993,
-          6.264517364036943,
+          6.264517360649329,
           7.8254948809284,
-          17.165980621442227
+          17.165980648088137
         ],
-        "mean_score": 10.253687645767391,
-        "std_score": 4.178347444150192,
+        "mean_score": 10.253687651581965,
+        "std_score": 4.178347455978917,
         "folds_converged": 4
       },
       {
         "parameter": 0.1,
         "fold_scores": [
           9.714027538166288,
-          6.290342623925487,
+          6.29034262392911,
           7.994558114273982,
           17.36574095530785
         ],
-        "mean_score": 10.3411673079184,
-        "std_score": 4.232425266515223,
+        "mean_score": 10.341167307919306,
+        "std_score": 4.2324252665143565,
         "folds_converged": 4
       },
       {
-        "parameter": 1.0,
+        "parameter": 1,
         "fold_scores": [
           9.998301590885662,
           6.901834879999363,
           9.130246453174836,
-          18.32759127061845
+          18.32759128914965
         ],
-        "mean_score": 11.089493548669576,
-        "std_score": 4.3288535672769966,
+        "mean_score": 11.089493553302377,
+        "std_score": 4.328853575023312,
         "folds_converged": 4
       }
     ],
     "custom_metrics": {
-      "rmse": 8.139180896653949,
-      "mae": 5.588136975296825,
-      "r2": 0.6206559976610674
+      "rmse": 8.139180895294379,
+      "mae": 5.588136969627756,
+      "r2": 0.6206559977877988
     },
     "reference_metrics": {
-      "rmse": 8.139180898104529,
+      "rmse": 8.139180898104527,
       "mae": 5.5881369683831394,
-      "r2": 0.6206559975258525
+      "r2": 0.6206559975258527
     },
     "dummy_metrics": {
       "rmse": 13.239507714942564,
       "mae": 10.856370192307693,
       "r2": -0.00372673972828097
     },
-    "max_prediction_difference": 3.761642091149042e-07,
+    "max_prediction_difference": 1.9409331741826463e-7,
     "optimization": {
-      "iterations": 71,
-      "gradient_norm": 7.958588633514945e-08,
+      "iterations": 74,
+      "gradient_norm": 3.87463806523043e-8,
       "stop_reason": "gradient_tolerance",
       "converged": true
     },
     "rmse_bootstrap_95_ci": {
-      "lower": 6.204599932755116,
-      "upper": 9.800918101614437,
+      "lower": 6.204599934543931,
+      "upper": 9.800918100210009,
       "resamples": 250,
       "method": "IID holdout-row percentile bootstrap"
     },
     "standardized_coefficients": {
-      "X2 house age": -2.7786399768717795,
-      "log(1 + MRT distance)": -6.864946163499067,
-      "X4 number of convenience stores": 1.0555905358094106,
-      "X5 latitude": 4.221137173901642,
-      "X6 longitude": 0.2945289865290901
+      "X2 house age": -2.778639962482358,
+      "log(1 + MRT distance)": -6.864946251820942,
+      "X4 number of convenience stores": 1.055590459364511,
+      "X5 latitude": 4.221137166533196,
+      "X6 longitude": 0.2945289342979207
     }
   },
   "credit": {
@@ -276,13 +400,13 @@
         "parameter": 0.001,
         "fold_scores": [
           0.4600495452404969,
-          0.46139689647711646,
+          0.46139689647711635,
           0.47459326408245545,
           0.4655381095561815,
           0.47010977697226136
         ],
         "mean_score": 0.4663375184657023,
-        "std_score": 0.005421709646383972,
+        "std_score": 0.005421709646383992,
         "folds_converged": 5
       },
       {
@@ -302,26 +426,26 @@
         "parameter": 0.1,
         "fold_scores": [
           0.46719959114493564,
-          0.4673131902347698,
+          0.4673131902347699,
           0.4769693450163713,
           0.4717605835894661,
           0.4728788177971151
         ],
         "mean_score": 0.4712243055565316,
-        "std_score": 0.003674932174421504,
+        "std_score": 0.0036749321744214804,
         "folds_converged": 5
       },
       {
-        "parameter": 1.0,
+        "parameter": 1,
         "fold_scores": [
           0.4940551847065763,
           0.4939942350475022,
-          0.49780457869337813,
+          0.497804578693378,
           0.4962419344819553,
           0.4956715140667274
         ],
-        "mean_score": 0.49555348939922783,
-        "std_score": 0.0014304880670390212,
+        "mean_score": 0.4955534893992278,
+        "std_score": 0.0014304880670389863,
         "folds_converged": 5
       }
     ],
@@ -342,8 +466,8 @@
       "macro_f1": 0.6059418215384283,
       "roc_auc": 0.703976538891427,
       "average_precision": 0.48925924473166005,
-      "brier_score": 0.14762722138393133,
-      "log_loss": 0.4724075361005113,
+      "brier_score": 0.14762722138388812,
+      "log_loss": 0.47240753610056185,
       "recall": 0.21250941974378296,
       "precision": 0.6962962962962963
     },
@@ -355,13 +479,13 @@
       "average_precision": 0.22116666666666668,
       "brier_score": 0.17225197395833333,
       "log_loss": 0.5283806163162026,
-      "recall": 0.0,
-      "precision": 0.0
+      "recall": 0,
+      "precision": 0
     },
-    "max_probability_difference": 2.1612865200304476e-07,
+    "max_probability_difference": 2.1611035985746874e-7,
     "optimization": {
       "iterations": 335,
-      "gradient_norm": 9.689266345561337e-09,
+      "gradient_norm": 9.689266343393247e-9,
       "stop_reason": "gradient_tolerance",
       "converged": true
     },
@@ -374,34 +498,38 @@
     "standardized_coefficients": {
       "LIMIT_BAL": -0.09392942974030108,
       "PAY_0": 0.6017056582361932,
-      "PAY_2": 0.111384239191015,
-      "PAY_3": 0.09628288543570543,
-      "PAY_4": 0.05849443900905985,
-      "PAY_5": 0.010305403461054246,
-      "PAY_6": 0.02281212330600918,
-      "BILL_AMT1": -0.13305913693580707,
-      "BILL_AMT2": -0.03011498814425837,
-      "BILL_AMT3": -0.01020553573439834,
-      "BILL_AMT4": 0.018376481462638847,
-      "BILL_AMT5": 0.021638884388142418,
-      "BILL_AMT6": 0.01677903336985745,
-      "PAY_AMT1": -0.14194951194808433,
+      "PAY_2": 0.11138423919101502,
+      "PAY_3": 0.09628288543570541,
+      "PAY_4": 0.05849443900905984,
+      "PAY_5": 0.010305403461054238,
+      "PAY_6": 0.022812123306009176,
+      "BILL_AMT1": -0.13305913693580704,
+      "BILL_AMT2": -0.03011498814425838,
+      "BILL_AMT3": -0.010205535734398325,
+      "BILL_AMT4": 0.01837648146263885,
+      "BILL_AMT5": 0.02163888438814239,
+      "BILL_AMT6": 0.01677903336985743,
+      "PAY_AMT1": -0.14194951194808436,
       "PAY_AMT2": -0.13746909268898103,
-      "PAY_AMT3": -0.041417667027182234,
-      "PAY_AMT4": -0.04529977779436057,
-      "PAY_AMT5": -0.033506616438723144,
+      "PAY_AMT3": -0.041417667027182255,
+      "PAY_AMT4": -0.04529977779436056,
+      "PAY_AMT5": -0.03350661643872315,
       "PAY_AMT6": -0.03694215766720186
     }
   },
-  "wall_seconds": 15.88,
+  "wall_seconds": 25.11,
   "datasets": {
+    "bankruptcy": {
+      "source": "https://doi.org/10.24432/C5004D",
+      "source_file_sha256": "67bf2e7c75490f7ad3f76bbce57d49cdc25967cdab607527b94f944863fa14d8"
+    },
     "credit": {
       "source": "https://doi.org/10.24432/C55S3H",
-      "source_spreadsheet_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+      "source_file_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
     },
     "estate": {
       "source": "https://doi.org/10.24432/C5J30W",
-      "source_spreadsheet_sha256": "597d72fcc6c0539e6035a033ddb387db48fff3fb1f3c98fee31fe081c64a9059"
+      "source_file_sha256": "597d72fcc6c0539e6035a033ddb387db48fff3fb1f3c98fee31fe081c64a9059"
     }
   }
 }

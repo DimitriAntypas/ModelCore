@@ -1,30 +1,53 @@
 # ModelCore evaluation
 
-**Recorded run:** 28 December 2026. Three custom NumPy estimators, independent held-out observations, training-only parameter selection, and matched scikit-learn references.
+**Recorded full-data run:** 30 December 2026. [GitHub Actions validation](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657) reproduced all three historical finance experiments on their official datasets. [Evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657/artifacts/18242859467) contains the full report and generated figures.
 
 ## Executive results
 
 | Experiment | Real records | Holdout | Selected parameter | NumPy result | Reference |
 |---|---:|---:|---|---:|---:|
-| Iris KNN | 150 | 30 | k = 3 | 93.33% accuracy | 93.33% |
+| Corporate bankruptcy KNN | 6,819 | 1,364 | k = 51 | 0.921 ROC-AUC; 0.362 average precision | Exact parity |
 | Property ridge | 414 | 128 | L2 = 0.001 | 0.621 R² | 0.621 |
 | Credit default logistic | 30,000 | 6,000 | L2 = 0.01 | 0.704 ROC-AUC | 0.704 |
 
-All 18 independent unit tests passed. The full benchmark completed in 15.88 seconds locally, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
+All 18 independent unit tests passed. The recorded full benchmark completed in 25.11 seconds on GitHub Actions, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
 
 ![Holdout finance evaluation](finance_evaluation.png)
 
-## 1. K-nearest neighbors
+## 1. K-nearest neighbors — corporate bankruptcy classification
 
-Stratified 120/30 train/test split, 4 standardized features, 5 stratified training folds, 6 candidate k values. The original notebook selected k using test accuracy; this extension selects it exclusively within the training folds. k=3 achieved 96.67% mean CV accuracy and 93.33% holdout accuracy; both models agreed on 100% of holdout predictions.
+The UCI Taiwanese Bankruptcy Prediction data contain 6,819 historical observations, 95 financial indicators and 220 positive labels. A stratified 80/20 split yields 5,455 training and 1,364 holdout observations (44 bankruptcies). Five training-only folds select k by mean average precision. Standardization is fit within each fold.
 
-| Metric | Majority baseline | NumPy | scikit-learn |
+| k | Mean CV average precision | Fold SD |
+|---:|---:|---:|
+| 3 | 0.1694 | 0.0137 |
+| 5 | 0.2339 | 0.0251 |
+| 9 | 0.2635 | 0.0232 |
+| 15 | 0.2834 | 0.0159 |
+| 25 | 0.3242 | 0.0199 |
+| 51 | 0.3446 | 0.0288 |
+
+The best candidate was k = 51, the upper boundary of the tested grid; this is not proof of a global optimum.
+
+| Holdout metric | Prevalence baseline | NumPy KNN | scikit-learn KNN |
 |---|---:|---:|---:|
-| Accuracy | 0.333 | 0.933 | 0.933 |
-| Balanced accuracy | 0.333 | 0.933 | 0.933 |
-| Macro-F1 | 0.167 | 0.933 | 0.933 |
+| ROC-AUC | 0.5000 | 0.9208 | 0.9208 |
+| Average precision | 0.0323 | 0.3617 | 0.3617 |
+| Brier score (lower better) | 0.0312 | 0.0255 | 0.0255 |
+| Log loss (lower better) | 0.1425 | 0.1141 | 0.1141 |
+| Accuracy | 0.9677 | 0.9677 | 0.9677 |
+| Balanced accuracy | 0.5000 | 0.5000 | 0.5000 |
+| Macro-F1 | 0.4918 | 0.4918 | 0.4918 |
+| Precision at 0.5 | 0.0000 | 0.0000 | 0.0000 |
+| Recall at 0.5 | 0.0000 | 0.0000 | 0.0000 |
 
-The tiny, classic Iris dataset is useful for implementation parity, not substantive finance research.
+Average precision is 11.2 times the prevalence-only baseline. The descriptive fixed-model holdout bootstrap 95% percentile interval for average precision is [0.231, 0.506] (250 resamples). Maximum absolute probability difference from the reference estimator is 0.0; predicted labels agree exactly.
+
+![KNN training-fold model selection](bankruptcy_cv.svg)
+
+**Important limitation:** at threshold 0.5 the model predicts no bankruptcies (0 of 44 detected; balanced accuracy 0.5). Raw accuracy therefore equals the naive baseline. Neighbor-vote fractions provide a risk-ranking score, not necessarily calibrated probabilities. A deployment threshold would require training-only selection, economic cost assumptions, calibration and fresh external validation. No threshold was optimized on the holdout.
+
+Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization. See the [recorded evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657/artifacts/18242859467) for the actual bankruptcy ROC and precision–recall curves.
 
 ## 2. Property valuation — expanding-window validation
 
@@ -36,7 +59,7 @@ The tiny, classic Iris dataset is useful for implementation parity, not substant
 | RMSE | 13.240 | 8.139 | 8.139 |
 | MAE | 10.856 | 5.588 | 5.588 |
 
-RMSE is 38.5% lower than the training-mean baseline. The fixed-model holdout-row bootstrap 95% percentile interval is [6.20, 9.80] in the original target units (250 resamples). The maximum absolute prediction difference from matching Ridge is 3.76e-07 target units. Residual dispersion and larger errors on high-value observations show that location and size proxies do not capture all pricing effects.
+RMSE is 38.5% lower than the training-mean baseline. The fixed-model holdout-row bootstrap 95% percentile interval is [6.20, 9.80] in the original target units (250 resamples). The maximum absolute prediction difference from matching Ridge is 1.94e-07 target units. Residual dispersion and larger errors on high-value observations show that location and size proxies do not capture all pricing effects.
 
 ## 3. Credit default — probability estimation
 
@@ -64,7 +87,7 @@ The accuracy alone is misleading because defaults are a minority: the 0.5 thresh
 
 | Model | Final iterations | Gradient norm | Stop condition |
 |---|---:|---:|---|
-| Ridge | 71 | 7.96e-08 | Gradient tolerance |
+| Ridge | 74 | 3.87e-08 | Gradient tolerance |
 | Logistic | 335 | 9.69e-09 | Gradient tolerance |
 
 All reported candidate folds converged. The plot uses the objective value minus the final accepted objective on a logarithmic scale (floored at 1e-15); it is a convergence diagnostic, not a statistical error bound.
@@ -78,13 +101,14 @@ python datasets.py
 python benchmark.py --report out/results.json --plots --plot-dir out
 ```
 
-The checked-in [metrics.json](metrics.json) contains full CV fold scores, all holdout metrics, optimizer diagnostics and original source spreadsheet hashes.
+The checked-in [metrics.json](metrics.json) contains full CV fold scores, all holdout metrics, optimizer diagnostics and original source file hashes.
 
-Local environment: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, SciPy 1.17.0; numerical-library thread count 1. Timings vary by machine.
+Recorded runner environment: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, SciPy 1.17.0; numerical-library thread count 1. Timings vary by machine.
 
 ## Limitations
 
 - The portfolio uses one held-out partition per dataset; descriptive bootstrap intervals do not account for model training, hyperparameter selection or geographic/time dependence.
+- The bankruptcy study is retrospective, has no firm/date identifiers for grouped or chronological testing, and detects no bankruptcies at the default threshold.
 - The credit study uses historical observations from a single population/time period; no modern or out-of-time credit validation, fairness/deployment review, economic cost matrix or external calibration study is claimed.
 - The property data cover one locality, a small historical sample and limited explanatory factors.
 - Matched-reference parity is not evidence that custom code is generally faster, better or more production-ready than scikit-learn.
