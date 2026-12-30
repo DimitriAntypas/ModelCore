@@ -1,6 +1,6 @@
 # ModelCore evaluation
 
-**Recorded full-data run:** 30 December 2026. [GitHub Actions validation](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657) reproduced all three historical finance experiments on their official datasets. [Evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657/artifacts/18242859467) contains the full report and generated figures.
+**Recorded full-data run:** 30 December 2026. [GitHub Actions validation](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546) reproduced all three historical finance experiments on their official datasets. [Evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) contains the full report and generated figures.
 
 ## Executive results
 
@@ -10,7 +10,7 @@
 | Property ridge | 414 | 128 | L2 = 0.001 | 0.621 R² | 0.621 |
 | Credit default logistic | 30,000 | 6,000 | L2 = 0.01 | 0.704 ROC-AUC | 0.704 |
 
-All 18 independent unit tests passed. The recorded full benchmark completed in 25.11 seconds on GitHub Actions, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
+All 23 unit tests passed. The recorded full benchmark completed in 15.84 seconds on GitHub Actions, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
 
 ![Holdout finance evaluation](finance_evaluation.png)
 
@@ -45,9 +45,25 @@ Average precision is 11.2 times the prevalence-only baseline. The descriptive fi
 
 ![KNN training-fold model selection](bankruptcy_cv.svg)
 
-**Important limitation:** at threshold 0.5 the model predicts no bankruptcies (0 of 44 detected; balanced accuracy 0.5). Raw accuracy therefore equals the naive baseline. Neighbor-vote fractions provide a risk-ranking score, not necessarily calibrated probabilities. A deployment threshold would require training-only selection, economic cost assumptions, calibration and fresh external validation. No threshold was optimized on the holdout.
+**Important limitation:** at threshold 0.5 the model predicts no bankruptcies (0 of 44 detected; balanced accuracy 0.5). Raw accuracy therefore equals the naive baseline. Neighbor-vote fractions provide a risk-ranking score, not necessarily calibrated probabilities. The extension below selects thresholds on training data only using hypothetical relative costs. Deployment would still require calibration, real economic cost inputs and fresh external validation. No threshold was optimized on the holdout.
 
-Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization. See the [recorded evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657/artifacts/18242859467) for the actual bankruptcy ROC and precision–recall curves.
+Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization. See the [recorded evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) for the actual bankruptcy ROC and precision–recall curves.
+
+### Cost-sensitive decision extension
+
+The five-fold out-of-fold training scores select each cost-minimizing threshold before the holdout is scored. One false alarm costs one normalized unit and a missed bankruptcy costs r units. The primary illustrative ratio is 20:1, fixed before this extension's results were available. KNN and its hyperparameter grid are unchanged.
+
+| Missed / false-alarm cost ratio | Selected threshold | Detected | Missed | False alarms | Recall | Precision | Selected cost | Default cost |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1:1 | 29.41% | 8 | 36 | 7 | 18.2% | 53.3% | 43 | 44 |
+| 5:1 | 11.76% | 26 | 18 | 59 | 59.1% | 30.6% | 149 | 220 |
+| 10:1 | 7.84% | 33 | 11 | 106 | 75.0% | 23.7% | 216 | 440 |
+| 20:1 | 7.84% | 33 | 11 | 106 | 75.0% | 23.7% | 326 | 880 |
+| 50:1 | 1.96% | 43 | 1 | 475 | 97.7% | 8.3% | 525 | 2200 |
+
+**Primary 20:1 scenario:** threshold 4/51 = 7.84%, recall 75%, precision 23.7%, specificity 92.0%, balanced accuracy 83.5%, and 139 of 1,364 observations flagged (10.2%). The fixed 0.5 rule flags none. The selected rule costs 326 illustrative units versus 880 for flag-none/default and 1,320 for flag-all, a 63.0% reduction versus the default. These are hypothetical normalized error costs, not measured financial savings.
+
+The original holdout has already been examined, making this a retrospective extension rather than fresh independent confirmation. The training out-of-fold scores are used for selection and not unbiased validation; actual exposures, review costs, calibration and external or temporal validation are needed before real decisions. The complete confusion counts and all baselines are recorded in [metrics.json](metrics.json).
 
 ## 2. Property valuation — expanding-window validation
 
@@ -108,7 +124,7 @@ Recorded runner environment: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, scikit-l
 ## Limitations
 
 - The portfolio uses one held-out partition per dataset; descriptive bootstrap intervals do not account for model training, hyperparameter selection or geographic/time dependence.
-- The bankruptcy study is retrospective, has no firm/date identifiers for grouped or chronological testing, and detects no bankruptcies at the default threshold.
+- The bankruptcy study is retrospective, has no firm/date identifiers for grouped or chronological testing, and detects no bankruptcies at the default threshold. The alternative training-selected threshold improves retrospective recall, but has false alarms and relies on assumed costs.
 - The credit study uses historical observations from a single population/time period; no modern or out-of-time credit validation, fairness/deployment review, economic cost matrix or external calibration study is claimed.
 - The property data cover one locality, a small historical sample and limited explanatory factors.
 - Matched-reference parity is not evidence that custom code is generally faster, better or more production-ready than scikit-learn.

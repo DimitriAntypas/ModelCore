@@ -233,6 +233,379 @@
       "upper": 0.5061864754914156,
       "resamples": 250,
       "method": "IID holdout-row percentile bootstrap"
+    },
+    "decision_study": {
+      "selection": "Minimize FN*ratio + FP on training-only five-fold OOF scores",
+      "primary_missed_cost_ratio": 20,
+      "cost_units": "Illustrative normalized units; no actual exposures or monetary losses",
+      "validation_scope": "Retrospective extension; original holdout was previously examined",
+      "scenarios": [
+        {
+          "missed_cost_ratio": 1,
+          "training_oof": {
+            "threshold": 0.29411764705882354,
+            "tp": 35,
+            "fp": 29,
+            "fn": 141,
+            "tn": 5250,
+            "recall": 0.19886363636363635,
+            "precision": 0.546875,
+            "specificity": 0.9945065353286607,
+            "balanced_accuracy": 0.5966850858461485,
+            "flagged_rate": 0.011732355637030248,
+            "cost": 170,
+            "cost_per_record": 0.031164069660861594
+          },
+          "holdout_selected": {
+            "threshold": 0.29411764705882354,
+            "tp": 8,
+            "fp": 7,
+            "fn": 36,
+            "tn": 1313,
+            "recall": 0.18181818181818182,
+            "precision": 0.5333333333333333,
+            "specificity": 0.9946969696969697,
+            "balanced_accuracy": 0.5882575757575758,
+            "flagged_rate": 0.010997067448680353,
+            "cost": 43,
+            "cost_per_record": 0.03152492668621701
+          },
+          "holdout_default": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 44,
+            "cost_per_record": 0.03225806451612903
+          },
+          "holdout_flag_none": {
+            "threshold": 1.0000000000000002,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 44,
+            "cost_per_record": 0.03225806451612903
+          },
+          "holdout_flag_all": {
+            "threshold": 0,
+            "tp": 44,
+            "fp": 1320,
+            "fn": 0,
+            "tn": 0,
+            "recall": 1,
+            "precision": 0.03225806451612903,
+            "specificity": 0,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 1,
+            "cost": 1320,
+            "cost_per_record": 0.967741935483871
+          }
+        },
+        {
+          "missed_cost_ratio": 5,
+          "training_oof": {
+            "threshold": 0.11764705882352941,
+            "tp": 100,
+            "fp": 221,
+            "fn": 76,
+            "tn": 5058,
+            "recall": 0.5681818181818182,
+            "precision": 0.3115264797507788,
+            "specificity": 0.9581360106080697,
+            "balanced_accuracy": 0.763158914394944,
+            "flagged_rate": 0.05884509624197984,
+            "cost": 601,
+            "cost_per_record": 0.11017415215398717
+          },
+          "holdout_selected": {
+            "threshold": 0.11764705882352941,
+            "tp": 26,
+            "fp": 59,
+            "fn": 18,
+            "tn": 1261,
+            "recall": 0.5909090909090909,
+            "precision": 0.3058823529411765,
+            "specificity": 0.9553030303030303,
+            "balanced_accuracy": 0.7731060606060607,
+            "flagged_rate": 0.062316715542521994,
+            "cost": 149,
+            "cost_per_record": 0.1092375366568915
+          },
+          "holdout_default": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 220,
+            "cost_per_record": 0.16129032258064516
+          },
+          "holdout_flag_none": {
+            "threshold": 1.0000000000000002,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 220,
+            "cost_per_record": 0.16129032258064516
+          },
+          "holdout_flag_all": {
+            "threshold": 0,
+            "tp": 44,
+            "fp": 1320,
+            "fn": 0,
+            "tn": 0,
+            "recall": 1,
+            "precision": 0.03225806451612903,
+            "specificity": 0,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 1,
+            "cost": 1320,
+            "cost_per_record": 0.967741935483871
+          }
+        },
+        {
+          "missed_cost_ratio": 10,
+          "training_oof": {
+            "threshold": 0.0784313725490196,
+            "tp": 127,
+            "fp": 425,
+            "fn": 49,
+            "tn": 4854,
+            "recall": 0.7215909090909091,
+            "precision": 0.23007246376811594,
+            "specificity": 0.9194923280924417,
+            "balanced_accuracy": 0.8205416185916754,
+            "flagged_rate": 0.10119156736938588,
+            "cost": 915,
+            "cost_per_record": 0.1677360219981668
+          },
+          "holdout_selected": {
+            "threshold": 0.0784313725490196,
+            "tp": 33,
+            "fp": 106,
+            "fn": 11,
+            "tn": 1214,
+            "recall": 0.75,
+            "precision": 0.23741007194244604,
+            "specificity": 0.9196969696969697,
+            "balanced_accuracy": 0.8348484848484848,
+            "flagged_rate": 0.10190615835777127,
+            "cost": 216,
+            "cost_per_record": 0.15835777126099707
+          },
+          "holdout_default": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 440,
+            "cost_per_record": 0.3225806451612903
+          },
+          "holdout_flag_none": {
+            "threshold": 1.0000000000000002,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 440,
+            "cost_per_record": 0.3225806451612903
+          },
+          "holdout_flag_all": {
+            "threshold": 0,
+            "tp": 44,
+            "fp": 1320,
+            "fn": 0,
+            "tn": 0,
+            "recall": 1,
+            "precision": 0.03225806451612903,
+            "specificity": 0,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 1,
+            "cost": 1320,
+            "cost_per_record": 0.967741935483871
+          }
+        },
+        {
+          "missed_cost_ratio": 20,
+          "training_oof": {
+            "threshold": 0.0784313725490196,
+            "tp": 127,
+            "fp": 425,
+            "fn": 49,
+            "tn": 4854,
+            "recall": 0.7215909090909091,
+            "precision": 0.23007246376811594,
+            "specificity": 0.9194923280924417,
+            "balanced_accuracy": 0.8205416185916754,
+            "flagged_rate": 0.10119156736938588,
+            "cost": 1405,
+            "cost_per_record": 0.25756186984417967
+          },
+          "holdout_selected": {
+            "threshold": 0.0784313725490196,
+            "tp": 33,
+            "fp": 106,
+            "fn": 11,
+            "tn": 1214,
+            "recall": 0.75,
+            "precision": 0.23741007194244604,
+            "specificity": 0.9196969696969697,
+            "balanced_accuracy": 0.8348484848484848,
+            "flagged_rate": 0.10190615835777127,
+            "cost": 326,
+            "cost_per_record": 0.23900293255131966
+          },
+          "holdout_default": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 880,
+            "cost_per_record": 0.6451612903225806
+          },
+          "holdout_flag_none": {
+            "threshold": 1.0000000000000002,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 880,
+            "cost_per_record": 0.6451612903225806
+          },
+          "holdout_flag_all": {
+            "threshold": 0,
+            "tp": 44,
+            "fp": 1320,
+            "fn": 0,
+            "tn": 0,
+            "recall": 1,
+            "precision": 0.03225806451612903,
+            "specificity": 0,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 1,
+            "cost": 1320,
+            "cost_per_record": 0.967741935483871
+          }
+        },
+        {
+          "missed_cost_ratio": 50,
+          "training_oof": {
+            "threshold": 0.0196078431372549,
+            "tp": 165,
+            "fp": 1879,
+            "fn": 11,
+            "tn": 3400,
+            "recall": 0.9375,
+            "precision": 0.08072407045009784,
+            "specificity": 0.644061375260466,
+            "balanced_accuracy": 0.790780687630233,
+            "flagged_rate": 0.37470210815765354,
+            "cost": 2429,
+            "cost_per_record": 0.44527956003666364
+          },
+          "holdout_selected": {
+            "threshold": 0.0196078431372549,
+            "tp": 43,
+            "fp": 475,
+            "fn": 1,
+            "tn": 845,
+            "recall": 0.9772727272727273,
+            "precision": 0.08301158301158301,
+            "specificity": 0.6401515151515151,
+            "balanced_accuracy": 0.8087121212121212,
+            "flagged_rate": 0.37976539589442815,
+            "cost": 525,
+            "cost_per_record": 0.3848973607038123
+          },
+          "holdout_default": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 2200,
+            "cost_per_record": 1.6129032258064515
+          },
+          "holdout_flag_none": {
+            "threshold": 1.0000000000000002,
+            "tp": 0,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1320,
+            "recall": 0,
+            "precision": 0,
+            "specificity": 1,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 0,
+            "cost": 2200,
+            "cost_per_record": 1.6129032258064515
+          },
+          "holdout_flag_all": {
+            "threshold": 0,
+            "tp": 44,
+            "fp": 1320,
+            "fn": 0,
+            "tn": 0,
+            "recall": 1,
+            "precision": 0.03225806451612903,
+            "specificity": 0,
+            "balanced_accuracy": 0.5,
+            "flagged_rate": 1,
+            "cost": 1320,
+            "cost_per_record": 0.967741935483871
+          }
+        }
+      ]
     }
   },
   "estate": {
@@ -273,37 +646,37 @@
       {
         "parameter": 0.001,
         "fold_scores": [
-          9.764906440158486,
-          6.2627914602824575,
+          9.764906462330305,
+          6.262791459772753,
           7.8069159559513714,
-          17.141663041115528
+          17.141663031930843
         ],
-        "mean_score": 10.244069224376961,
-        "std_score": 4.171231416595133,
+        "mean_score": 10.244069227496318,
+        "std_score": 4.171231412283046,
         "folds_converged": 4
       },
       {
         "parameter": 0.01,
         "fold_scores": [
           9.758757716661993,
-          6.264517360649329,
+          6.264517364036943,
           7.8254948809284,
-          17.165980648088137
+          17.165980621442227
         ],
-        "mean_score": 10.253687651581965,
-        "std_score": 4.178347455978917,
+        "mean_score": 10.253687645767391,
+        "std_score": 4.178347444150192,
         "folds_converged": 4
       },
       {
         "parameter": 0.1,
         "fold_scores": [
           9.714027538166288,
-          6.29034262392911,
+          6.290342623925487,
           7.994558114273982,
           17.36574095530785
         ],
-        "mean_score": 10.341167307919306,
-        "std_score": 4.2324252665143565,
+        "mean_score": 10.3411673079184,
+        "std_score": 4.232425266515223,
         "folds_converged": 4
       },
       {
@@ -312,47 +685,47 @@
           9.998301590885662,
           6.901834879999363,
           9.130246453174836,
-          18.32759128914965
+          18.32759127061845
         ],
-        "mean_score": 11.089493553302377,
-        "std_score": 4.328853575023312,
+        "mean_score": 11.089493548669576,
+        "std_score": 4.3288535672769966,
         "folds_converged": 4
       }
     ],
     "custom_metrics": {
-      "rmse": 8.139180895294379,
-      "mae": 5.588136969627756,
-      "r2": 0.6206559977877988
+      "rmse": 8.139180896653949,
+      "mae": 5.588136975296825,
+      "r2": 0.6206559976610674
     },
     "reference_metrics": {
-      "rmse": 8.139180898104527,
+      "rmse": 8.139180898104529,
       "mae": 5.5881369683831394,
-      "r2": 0.6206559975258527
+      "r2": 0.6206559975258525
     },
     "dummy_metrics": {
       "rmse": 13.239507714942564,
       "mae": 10.856370192307693,
       "r2": -0.00372673972828097
     },
-    "max_prediction_difference": 1.9409331741826463e-7,
+    "max_prediction_difference": 3.761642091149042e-7,
     "optimization": {
-      "iterations": 74,
-      "gradient_norm": 3.87463806523043e-8,
+      "iterations": 71,
+      "gradient_norm": 7.958588633514945e-8,
       "stop_reason": "gradient_tolerance",
       "converged": true
     },
     "rmse_bootstrap_95_ci": {
-      "lower": 6.204599934543931,
-      "upper": 9.800918100210009,
+      "lower": 6.204599932755116,
+      "upper": 9.800918101614437,
       "resamples": 250,
       "method": "IID holdout-row percentile bootstrap"
     },
     "standardized_coefficients": {
-      "X2 house age": -2.778639962482358,
-      "log(1 + MRT distance)": -6.864946251820942,
-      "X4 number of convenience stores": 1.055590459364511,
-      "X5 latitude": 4.221137166533196,
-      "X6 longitude": 0.2945289342979207
+      "X2 house age": -2.7786399768717795,
+      "log(1 + MRT distance)": -6.864946163499067,
+      "X4 number of convenience stores": 1.0555905358094106,
+      "X5 latitude": 4.221137173901642,
+      "X6 longitude": 0.2945289865290901
     }
   },
   "credit": {
@@ -400,13 +773,13 @@
         "parameter": 0.001,
         "fold_scores": [
           0.4600495452404969,
-          0.46139689647711635,
+          0.46139689647711646,
           0.47459326408245545,
           0.4655381095561815,
           0.47010977697226136
         ],
         "mean_score": 0.4663375184657023,
-        "std_score": 0.005421709646383992,
+        "std_score": 0.005421709646383972,
         "folds_converged": 5
       },
       {
@@ -426,13 +799,13 @@
         "parameter": 0.1,
         "fold_scores": [
           0.46719959114493564,
-          0.4673131902347699,
+          0.4673131902347698,
           0.4769693450163713,
           0.4717605835894661,
           0.4728788177971151
         ],
         "mean_score": 0.4712243055565316,
-        "std_score": 0.0036749321744214804,
+        "std_score": 0.003674932174421504,
         "folds_converged": 5
       },
       {
@@ -440,12 +813,12 @@
         "fold_scores": [
           0.4940551847065763,
           0.4939942350475022,
-          0.497804578693378,
+          0.49780457869337813,
           0.4962419344819553,
           0.4956715140667274
         ],
-        "mean_score": 0.4955534893992278,
-        "std_score": 0.0014304880670389863,
+        "mean_score": 0.49555348939922783,
+        "std_score": 0.0014304880670390212,
         "folds_converged": 5
       }
     ],
@@ -466,8 +839,8 @@
       "macro_f1": 0.6059418215384283,
       "roc_auc": 0.703976538891427,
       "average_precision": 0.48925924473166005,
-      "brier_score": 0.14762722138388812,
-      "log_loss": 0.47240753610056185,
+      "brier_score": 0.14762722138393133,
+      "log_loss": 0.4724075361005113,
       "recall": 0.21250941974378296,
       "precision": 0.6962962962962963
     },
@@ -482,10 +855,10 @@
       "recall": 0,
       "precision": 0
     },
-    "max_probability_difference": 2.1611035985746874e-7,
+    "max_probability_difference": 2.1612865200304476e-7,
     "optimization": {
       "iterations": 335,
-      "gradient_norm": 9.689266343393247e-9,
+      "gradient_norm": 9.689266345561337e-9,
       "stop_reason": "gradient_tolerance",
       "converged": true
     },
@@ -498,26 +871,26 @@
     "standardized_coefficients": {
       "LIMIT_BAL": -0.09392942974030108,
       "PAY_0": 0.6017056582361932,
-      "PAY_2": 0.11138423919101502,
-      "PAY_3": 0.09628288543570541,
-      "PAY_4": 0.05849443900905984,
-      "PAY_5": 0.010305403461054238,
-      "PAY_6": 0.022812123306009176,
-      "BILL_AMT1": -0.13305913693580704,
-      "BILL_AMT2": -0.03011498814425838,
-      "BILL_AMT3": -0.010205535734398325,
-      "BILL_AMT4": 0.01837648146263885,
-      "BILL_AMT5": 0.02163888438814239,
-      "BILL_AMT6": 0.01677903336985743,
-      "PAY_AMT1": -0.14194951194808436,
+      "PAY_2": 0.111384239191015,
+      "PAY_3": 0.09628288543570543,
+      "PAY_4": 0.05849443900905985,
+      "PAY_5": 0.010305403461054246,
+      "PAY_6": 0.02281212330600918,
+      "BILL_AMT1": -0.13305913693580707,
+      "BILL_AMT2": -0.03011498814425837,
+      "BILL_AMT3": -0.01020553573439834,
+      "BILL_AMT4": 0.018376481462638847,
+      "BILL_AMT5": 0.021638884388142418,
+      "BILL_AMT6": 0.01677903336985745,
+      "PAY_AMT1": -0.14194951194808433,
       "PAY_AMT2": -0.13746909268898103,
-      "PAY_AMT3": -0.041417667027182255,
-      "PAY_AMT4": -0.04529977779436056,
-      "PAY_AMT5": -0.03350661643872315,
+      "PAY_AMT3": -0.041417667027182234,
+      "PAY_AMT4": -0.04529977779436057,
+      "PAY_AMT5": -0.033506616438723144,
       "PAY_AMT6": -0.03694215766720186
     }
   },
-  "wall_seconds": 25.11,
+  "wall_seconds": 15.84,
   "datasets": {
     "bankruptcy": {
       "source": "https://doi.org/10.24432/C5004D",
