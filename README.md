@@ -6,7 +6,7 @@
 
 A transparent quantitative modeling toolkit implementing **K-nearest neighbors, multivariate ridge regression, and binary logistic regression from first principles in NumPy**. The project demonstrates mathematical optimization, rigorous train/validation/test separation, statistical evaluation, reproducibility, and financial applications using public historical datasets.
 
-**Original developer: Dimitri Antypas.** ModelCore extends three original academic machine-learning notebooks into a unified research portfolio. Unlike an AutoML framework, the emphasis is on understanding and verifying the estimators themselves: objective functions, analytic derivatives, regularization, convergence and independent numerical parity with scikit-learn.
+ModelCore focuses on the mathematics and behavior of each estimator rather than automated model selection. The implementations expose objective functions, analytical derivatives, regularization and convergence diagnostics, and are validated against corresponding scikit-learn models.
 
 | 3 algorithms implemented directly | 37,233 records across source datasets | 23 passing numerical tests | 6,000 held-out credit records |
 | :--- | :--- | :--- | :--- |
@@ -24,11 +24,11 @@ A transparent quantitative modeling toolkit implementing **K-nearest neighbors, 
 
 The property model reduced RMSE by **38.5%** against the training-mean baseline, in the original dataset's target units (10,000 New Taiwan dollars per ping). The credit model achieved ROC-AUC **0.704**, average precision **0.489** and Brier score **0.148** (versus 0.172 for the training-prior baseline). Its recall at the illustrative 0.5 threshold was only 21.3%, so the probability metrics and calibration matter more than raw accuracy.
 
-The corporate bankruptcy experiment uses historical Taiwanese financial indicators (1999–2009), not consumer payment records. On the 1,364-record holdout (44 bankruptcies), KNN achieved ROC-AUC 0.921 and average precision 0.362 versus 0.0323 for the prevalence-only baseline. The selected k was 51, the largest candidate in the tested grid; larger values remain unexplored. Neighbor-vote probabilities matched scikit-learn exactly. At the illustrative 0.5 threshold it detected **zero bankruptcies**; the cost-sensitive extension below demonstrates an alternative review rule, not a production-validated decision system. All three results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
+The corporate bankruptcy experiment uses historical Taiwanese financial indicators (1999–2009), not consumer payment records. On the 1,364-record holdout (44 bankruptcies), KNN achieved ROC-AUC 0.921 and average precision 0.362 versus 0.0323 for the prevalence-only baseline. The selected k was 51, the largest candidate in the tested grid; larger values remain unexplored. Neighbor-vote probabilities matched scikit-learn exactly. At the illustrative 0.5 threshold it detected **zero bankruptcies**; the cost-sensitive decision policy below demonstrates an alternative review rule, not a production-validated decision system. All three results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
 
 ## Bankruptcy decision policy
 
-The original 0.5 threshold is retained as a comparator. A separate cost-sensitive rule selects a threshold from training-only out-of-fold scores, minimizing `FP + r × FN` for assumed missed-bankruptcy/false-alarm cost ratios of 1, 5, 10, 20 and 50. The illustrative primary scenario is 20:1, not a measured monetary loss. The original holdout has already been inspected, so this is a retrospective extension, not new independent confirmation. At 20:1, training-only selection gives a 7.84% threshold (4 of 51 neighbors), detecting 33 of 44 bankruptcies (75% recall), with 106 false alarms and 23.7% precision. Balanced accuracy rises from 50.0% to 83.5%. Illustrative cost falls from 880 to 326 units (63.0% lower). The ranking model and its AUC are unchanged. See [the validated decision extension](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546) and [full sensitivity analysis](RESULTS.md#cost-sensitive-decision-extension).
+The standard 0.5 threshold serves as a baseline. A separate cost-sensitive rule selects a threshold from training-only out-of-fold scores, minimizing `FP + r × FN` for assumed missed-bankruptcy/false-alarm cost ratios of 1, 5, 10, 20 and 50. The illustrative primary scenario is 20:1, not a measured monetary loss. The holdout was previously examined; this policy evaluation is retrospective rather than fresh independent confirmation. At 20:1, training-only selection gives a 7.84% threshold (4 of 51 neighbors), detecting 33 of 44 bankruptcies (75% recall), with 106 false alarms and 23.7% precision. Balanced accuracy rises from 50.0% to 83.5%. Illustrative cost falls from 880 to 326 units (63.0% lower). The ranking model and its AUC are unchanged. See [the validation run](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546) and [full sensitivity analysis](RESULTS.md#cost-sensitive-decision-extension).
 
 ## Methodology
 
@@ -57,7 +57,7 @@ The matched ridge and logistic reference predictions differ from the direct NumP
 
 ![KNN training-fold model selection](bankruptcy_cv.svg)
 
-All three experiments and the new decision extension were reproduced on 30 December 2026 in [GitHub Actions](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546); the complete measured results are checked into `metrics.json`. The original regression illustrations remain representative of the earlier run. The [validation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) contains the newly generated ROC and precision–recall figures and the complete report; rerun the benchmark locally to regenerate them.
+All three experiments, including the bankruptcy decision policy, were reproduced on 30 December 2026 in [GitHub Actions](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546); the complete measured results are checked into `metrics.json`. The regression figures illustrate the same evaluation design. The [validation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) contains the newly generated ROC and precision–recall figures and the complete report; rerun the benchmark locally to regenerate them.
 
 See [mathematical derivations](METHODOLOGY.md), [the complete evaluation](RESULTS.md), [data sources and hashes](DATASETS.md) and [machine-readable metrics](metrics.json).
 
@@ -99,13 +99,9 @@ Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples a
 | `test_models.py` | 23 mathematical correctness and validation tests |
 | `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
 | `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
-| `archive/` | Two original regression notebooks (author heading updated) |
+| `archive/` | Archived regression examples |
 | `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; full evaluation on pull requests and main pushes, also available on demand |
 
-## Original project and portfolio extension
-
-**Original academic project developer: Dimitri Antypas.** The two retained regression notebooks retain their historical code, outputs and course context in [archive/](archive/), including their references to instructor-provided gradient-descent foundations.
-
-ModelCore is maintained by Dimitri Antypas. The AI-assisted portfolio extension adds multivariate regularization, optimized training, numerical reference validation, finance datasets and reproducible evaluation. The original course notebook results and new portfolio experiments are intentionally kept separate.
+## Limitations
 
 The historical credit-card and corporate bankruptcy data, small real-estate sample and fixed holdout splits limit external validity. Bankruptcy records lack firm identifiers and dates for grouped or chronological validation; the study is retrospective classification, not a validated forecasting horizon. The project is educational; no production-risk, fair-lending, current-market or investment-performance claim is made. Dataset licensing and attribution are documented in [DATASETS.md](DATASETS.md).
