@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import scipy
 import sklearn
-from sklearn.datasets import load_iris, make_classification, make_regression
+from sklearn.datasets import make_classification, make_regression
 from sklearn.model_selection import train_test_split, StratifiedKFold, TimeSeriesSplit, KFold
 from sklearn.linear_model import Ridge, LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
@@ -27,12 +27,12 @@ from sklearn.metrics import (
 )
 from sklearn.calibration import calibration_curve
 
-from datasets import load_credit, load_estate, DATASETS
+from datasets import load_credit, load_estate, load_bankruptcy, require_dataset, checksum, DATASETS
 from models import Standardizer, KNNClassifier, LinearRegressor, LogisticClassifier
 
 ROOT = Path(__file__).resolve().parent
 SEED = 42
-K_GRID = [1, 3, 5, 7, 9, 11]
+K_GRID = [3, 5, 9, 15, 25, 51]
 L2_GRID = [.001, .01, .1, 1.0]
 
 
@@ -81,7 +81,7 @@ def choose_parameter(kind, X, y, folds, grid):
         for xtr,ytr,xva,yva in prepared:
             model=train_model(kind,p,xtr,ytr)
             if kind=="knn":
-                score=accuracy_score(yva,model.predict(xva))
+                score=average_precision_score(yva, model.predict_proba(xva)[:, 1])
             elif kind=="linear":
                 score=rmse(yva,model.predict(xva))
             else:
@@ -115,27 +115,38 @@ def bootstrap_ci(y, p, metric, *, draws=250, seed=SEED):
             "resamples":len(values),"method":"IID holdout-row percentile bootstrap"}
 
 
-def knn_experiment():
-    data=load_iris()
-    X,y=data.data,data.target
+def knn_experiment(data_dir=ROOT/"data", smoke=False):
+    """Non-parametric corporate bankruptcy risk scores; no holdout tuning."""
+    if smoke:
+        X,y=make_classification(n_samples=600,n_features=10,n_informative=6,
+                                weights=[.94,.06],random_state=SEED)
+        names=[f"x{i}" for i in range(X.shape[1])]
+        dataset="Synthetic bankruptcy smoke test (not empirical evidence)"
+    else:
+        X,y,names=load_bankruptcy(data_dir)
+        dataset="UCI Taiwanese Bankruptcy Prediction"
     Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.2,random_state=SEED,stratify=y)
     folds=list(StratifiedKFold(n_splits=5,shuffle=True,random_state=SEED).split(Xtr,ytr))
     k,cv=choose_parameter("knn",Xtr,ytr,folds,K_GRID)
     scaler=Standardizer()
     tr,te=scaler.fit_transform(Xtr),scaler.transform(Xte)
     model=KNNClassifier(k).fit(tr,ytr)
-    baseline=KNeighborsClassifier(n_neighbors=k,weights="uniform",metric="euclidean").fit(tr,ytr)
-    pred,ref=model.predict(te),baseline.predict(te)
-    dummy=np.full_like(yte,np.bincount(ytr).argmax())
+    reference=KNeighborsClassifier(n_neighbors=k,weights="uniform",metric="euclidean",
+                                   algorithm="brute").fit(tr,ytr)
+    p,r=model.predict_proba(te)[:,1],reference.predict_proba(te)[:,1]
+    prior=np.repeat(ytr.mean(),len(yte))
     return {
-        "dataset":"Iris","rows":len(X),"features":X.shape[1],"training_rows":len(tr),
-        "holdout_rows":len(te),"split":"Stratified 80/20, seed 42","cv":"5-fold stratified, training only",
-        "selection_metric":"accuracy","selected_k":k,"cv_scores":cv,
-        "custom_metrics":classification_metrics(yte,pred),
-        "reference_metrics":classification_metrics(yte,ref),
-        "dummy_metrics":classification_metrics(yte,dummy),
-        "prediction_agreement":float(np.mean(pred==ref)),
-    }
+        "dataset":dataset,"rows":len(X),"features":X.shape[1],"feature_names":names,
+        "training_rows":len(tr),"holdout_rows":len(te),"split":"Stratified 80/20, seed 42",
+        "cv":"5-fold stratified, training only",
+        "training_bankruptcy_rate":float(ytr.mean()),"holdout_bankruptcy_rate":float(yte.mean()),
+        "selection_metric":"average precision","selected_k":k,"cv_scores":cv,
+        "custom_metrics":binary_metrics(yte,p),"reference_metrics":binary_metrics(yte,r),
+        "dummy_metrics":binary_metrics(yte,prior),
+        "prediction_agreement":float(np.mean((p>=.5)==(r>=.5))),
+        "max_probability_difference":float(np.max(np.abs(p-r))),
+        "average_precision_bootstrap_95_ci":bootstrap_ci(yte,p,average_precision_score),
+    }, {"truth":yte,"custom":p,"reference":r}
 
 
 def temporal_indices(month):
@@ -229,7 +240,7 @@ def credit_experiment(data_dir,smoke=False):
     return result,{"truth":y[te],"custom":p,"reference":r,"loss": model.loss_history_}
 
 
-def make_figures(report,estate,credit,out_dir):
+def make_figures(report,estate,credit,out_dir,knn=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -279,6 +290,23 @@ def make_figures(report,estate,credit,out_dir):
     for a in ax: a.grid(alpha=.17);a.set_axisbelow(True)
     fig.suptitle("ModelCore | Optimization and probability diagnostics",fontsize=17,fontweight="bold",x=.02,ha="left")
     fig.savefig(out_dir/"optimization_diagnostics.png",dpi=170,bbox_inches="tight",facecolor="white");plt.close(fig)
+    if knn is not None:
+        fig,ax=plt.subplots(1,2,figsize=(11,4.5),layout="constrained")
+        y=knn["truth"]
+        for key,label,color in [("reference","scikit-learn",gray),("custom","NumPy KNN",green)]:
+            p=knn[key]
+            fpr,tpr,_=roc_curve(y,p)
+            precision,recall,_=precision_recall_curve(y,p)
+            ax[0].plot(fpr,tpr,c=color,label=f"{label}: {roc_auc_score(y,p):.3f}")
+            ax[1].plot(recall,precision,c=color,label=f"{label}: {average_precision_score(y,p):.3f}")
+        ax[0].plot([0,1],[0,1],"--",c=gray)
+        ax[1].axhline(y.mean(),c=gray,ls="--",label="Bankruptcy prevalence")
+        ax[0].set(title="Corporate bankruptcy | ROC-AUC",xlabel="False positive rate",ylabel="True positive rate")
+        ax[1].set(title="Corporate bankruptcy | Average precision",xlabel="Recall",ylabel="Precision")
+        for a in ax:
+            a.legend(frameon=False);a.grid(alpha=.17)
+        fig.savefig(out_dir/"bankruptcy_evaluation.png",dpi=170,bbox_inches="tight",facecolor="white")
+        plt.close(fig)
 
 
 def main():
@@ -294,7 +322,7 @@ def main():
     if a.smoke and a.report==ROOT/"metrics.json":
         ap.error("Pass --report out/smoke.json to avoid overwriting the real-data report.")
     t=time.perf_counter()
-    knn=knn_experiment()
+    knn,knn_plot=knn_experiment(a.data_dir,a.smoke)
     estate,estate_plot=estate_experiment(a.data_dir,a.smoke)
     credit,credit_plot=credit_experiment(a.data_dir,a.smoke)
     result={"purpose":"Educational retrospective validation; not deployable lending or valuation advice.",
@@ -303,12 +331,12 @@ def main():
                            "scipy":scipy.__version__,"scikit-learn":sklearn.__version__,"threads":1},
             "knn":knn,"estate":estate,"credit":credit,"wall_seconds":round(time.perf_counter()-t,2)}
     if not a.smoke:
-        result["datasets"]={k:{"source":v["doi"],"source_spreadsheet_sha256":v["sha256"]} for k,v in DATASETS.items()}
+        result["datasets"]={k:{"source":v["doi"],"source_file_sha256":checksum(require_dataset(k,a.data_dir).read_bytes())} for k,v in DATASETS.items()}
     a.report.parent.mkdir(exist_ok=True,parents=True)
     a.report.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     if a.plots:
         a.plot_dir.mkdir(exist_ok=True,parents=True)
-        make_figures(result,estate_plot,credit_plot,a.plot_dir)
+        make_figures(result,estate_plot,credit_plot,a.plot_dir,knn_plot)
     print(json.dumps({key:result[key]["custom_metrics"] for key in ("knn","estate","credit")},indent=2))
     print("Report:",a.report,"runtime",result["wall_seconds"],"s",flush=True)
 

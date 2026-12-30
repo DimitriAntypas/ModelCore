@@ -20,7 +20,7 @@ Square roots are unnecessary for ranking. The model uses stable distance sorting
 
 $$\widehat{P}(Y=c\mid\mathbf{x})= \frac{1}{k}\sum_{i\in\mathcal{N}_k(\mathbf{x})}\mathbb{1}(y_i=c).$$
 
-The selected class maximizes this fraction; ties resolve deterministically by sorted class order. Choose $k$ from 1, 3, 5, 7, 9, 11 using five stratified folds on the 120 training observations. The 30-row Iris holdout remains separate.
+The selected class maximizes this fraction; ties resolve deterministically by sorted class order. For corporate bankruptcy, choose $k$ from 3, 5, 9, 15, 25, 51 using mean average precision over five stratified training folds. The 20% holdout stays separate. Neighbor-vote fractions rank rare bankruptcy cases; calibration is not guaranteed.
 
 ## 3. Multivariate ridge regression
 
@@ -67,6 +67,6 @@ Numerical tests check both analytic gradients with central finite differences, s
 
 ## 6. Interpretation and boundaries
 
-Parity against a matched scikit-learn model is a correctness test, not a claim of predictive superiority. The dummy models provide predictive baselines (training mean property value, majority Iris class, and training default prevalence). The 250-resample bootstrap uses fixed holdout rows and a fixed fitted model, providing descriptive conditional uncertainty; it does not incorporate model-selection uncertainty or temporal/spatial dependence.
+Parity against a matched scikit-learn model is a correctness test, not a claim of predictive superiority. The dummy models provide predictive baselines (training mean property value, training bankruptcy prevalence, and training default prevalence). The 250-resample bootstrap uses fixed holdout rows and a fixed fitted model, providing descriptive conditional uncertainty; it does not incorporate model-selection uncertainty or temporal/spatial dependence.
 
 These are historical academic benchmarks, not current financial forecasts, production credit scores, or a recommendation to approve or deny credit.

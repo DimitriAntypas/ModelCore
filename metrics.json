@@ -10,107 +10,6 @@
     "scikit-learn": "1.8.0",
     "threads": 1
   },
-  "knn": {
-    "dataset": "Iris",
-    "rows": 150,
-    "features": 4,
-    "training_rows": 120,
-    "holdout_rows": 30,
-    "split": "Stratified 80/20, seed 42",
-    "cv": "5-fold stratified, training only",
-    "selection_metric": "accuracy",
-    "selected_k": 3,
-    "cv_scores": [
-      {
-        "parameter": 1,
-        "fold_scores": [
-          0.9166666666666666,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9166666666666666
-        ],
-        "mean_score": 0.9416666666666668,
-        "std_score": 0.020412414523193187
-      },
-      {
-        "parameter": 3,
-        "fold_scores": [
-          0.9583333333333334,
-          1.0,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9583333333333334
-        ],
-        "mean_score": 0.9666666666666668,
-        "std_score": 0.016666666666666653
-      },
-      {
-        "parameter": 5,
-        "fold_scores": [
-          0.9583333333333334,
-          1.0,
-          0.9583333333333334,
-          0.9166666666666666,
-          0.9583333333333334
-        ],
-        "mean_score": 0.9583333333333334,
-        "std_score": 0.026352313834736508
-      },
-      {
-        "parameter": 7,
-        "fold_scores": [
-          0.9166666666666666,
-          0.9583333333333334,
-          0.9166666666666666,
-          0.9583333333333334,
-          0.9166666666666666
-        ],
-        "mean_score": 0.9333333333333333,
-        "std_score": 0.020412414523193187
-      },
-      {
-        "parameter": 9,
-        "fold_scores": [
-          0.9166666666666666,
-          1.0,
-          0.9583333333333334,
-          0.9583333333333334,
-          0.9583333333333334
-        ],
-        "mean_score": 0.9583333333333334,
-        "std_score": 0.026352313834736508
-      },
-      {
-        "parameter": 11,
-        "fold_scores": [
-          0.9583333333333334,
-          1.0,
-          0.875,
-          0.9583333333333334,
-          0.9583333333333334
-        ],
-        "mean_score": 0.95,
-        "std_score": 0.04082482904638631
-      }
-    ],
-    "custom_metrics": {
-      "accuracy": 0.9333333333333333,
-      "balanced_accuracy": 0.9333333333333332,
-      "macro_f1": 0.9326599326599326
-    },
-    "reference_metrics": {
-      "accuracy": 0.9333333333333333,
-      "balanced_accuracy": 0.9333333333333332,
-      "macro_f1": 0.9326599326599326
-    },
-    "dummy_metrics": {
-      "accuracy": 0.3333333333333333,
-      "balanced_accuracy": 0.3333333333333333,
-      "macro_f1": 0.16666666666666666
-    },
-    "prediction_agreement": 1.0
-  },
   "estate": {
     "dataset": "UCI Real Estate Valuation",
     "split": "Final three transaction-month groups held out",
@@ -120,7 +19,7 @@
       2012.75,
       2012.833333,
       2012.916667,
-      2013.0,
+      2013,
       2013.083333,
       2013.166667,
       2013.25,
@@ -183,7 +82,7 @@
         "folds_converged": 4
       },
       {
-        "parameter": 1.0,
+        "parameter": 1,
         "fold_scores": [
           9.998301590885662,
           6.901834879999363,
@@ -210,10 +109,10 @@
       "mae": 10.856370192307693,
       "r2": -0.00372673972828097
     },
-    "max_prediction_difference": 3.761642091149042e-07,
+    "max_prediction_difference": 3.761642091149042e-7,
     "optimization": {
       "iterations": 71,
-      "gradient_norm": 7.958588633514945e-08,
+      "gradient_norm": 7.958588633514945e-8,
       "stop_reason": "gradient_tolerance",
       "converged": true
     },
@@ -312,7 +211,7 @@
         "folds_converged": 5
       },
       {
-        "parameter": 1.0,
+        "parameter": 1,
         "fold_scores": [
           0.4940551847065763,
           0.4939942350475022,
@@ -355,13 +254,13 @@
       "average_precision": 0.22116666666666668,
       "brier_score": 0.17225197395833333,
       "log_loss": 0.5283806163162026,
-      "recall": 0.0,
-      "precision": 0.0
+      "recall": 0,
+      "precision": 0
     },
-    "max_probability_difference": 2.1612865200304476e-07,
+    "max_probability_difference": 2.1612865200304476e-7,
     "optimization": {
       "iterations": 335,
-      "gradient_norm": 9.689266345561337e-09,
+      "gradient_norm": 9.689266345561337e-9,
       "stop_reason": "gradient_tolerance",
       "converged": true
     },
@@ -393,7 +292,6 @@
       "PAY_AMT6": -0.03694215766720186
     }
   },
-  "wall_seconds": 15.88,
   "datasets": {
     "credit": {
       "source": "https://doi.org/10.24432/C55S3H",
@@ -403,5 +301,7 @@
       "source": "https://doi.org/10.24432/C5J30W",
       "source_spreadsheet_sha256": "597d72fcc6c0539e6035a033ddb387db48fff3fb1f3c98fee31fe081c64a9059"
     }
-  }
+  },
+  "knn_status": "Corporate bankruptcy experiment pending verified full-data run",
+  "report_scope": "Historical regression metrics only; KNN pending"
 }

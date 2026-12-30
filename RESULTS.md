@@ -1,30 +1,24 @@
 # ModelCore evaluation
 
-**Recorded run:** 28 December 2026. Three custom NumPy estimators, independent held-out observations, training-only parameter selection, and matched scikit-learn references.
+**Recorded regression run:** 28 December 2026. The new corporate bankruptcy benchmark is implemented but not yet independently executed on the official data; no performance figures are claimed for it.
 
 ## Executive results
 
 | Experiment | Real records | Holdout | Selected parameter | NumPy result | Reference |
 |---|---:|---:|---|---:|---:|
-| Iris KNN | 150 | 30 | k = 3 | 93.33% accuracy | 93.33% |
+| Corporate bankruptcy KNN | 6,819 | 1,364 planned | Pending | Pending average precision | Pending |
 | Property ridge | 414 | 128 | L2 = 0.001 | 0.621 R² | 0.621 |
 | Credit default logistic | 30,000 | 6,000 | L2 = 0.01 | 0.704 ROC-AUC | 0.704 |
 
-All 18 independent unit tests passed. The full benchmark completed in 15.88 seconds locally, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
+All 18 independent unit tests passed. The previous benchmark completed in 15.88 seconds locally, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
 
 ![Holdout finance evaluation](finance_evaluation.png)
 
-## 1. K-nearest neighbors
+## 1. K-nearest neighbors — corporate bankruptcy classification
 
-Stratified 120/30 train/test split, 4 standardized features, 5 stratified training folds, 6 candidate k values. The original notebook selected k using test accuracy; this extension selects it exclusively within the training folds. k=3 achieved 96.67% mean CV accuracy and 93.33% holdout accuracy; both models agreed on 100% of holdout predictions.
+The UCI Taiwanese Bankruptcy Prediction data contain 6,819 historical observations, 95 financial indicators and 220 positive labels. The planned stratified 80/20 split and five training-only folds select k by average precision rather than accuracy. Standardization is fit within each fold. The neighbor fraction is a risk score, not a calibrated bankruptcy probability. Compare with a prevalence-only baseline and matched scikit-learn KNN; report ROC-AUC, average precision, Brier score, precision and recall at an illustrative threshold, and descriptive bootstrap uncertainty.
 
-| Metric | Majority baseline | NumPy | scikit-learn |
-|---|---:|---:|---:|
-| Accuracy | 0.333 | 0.933 | 0.933 |
-| Balanced accuracy | 0.333 | 0.933 | 0.933 |
-| Macro-F1 | 0.167 | 0.933 | 0.933 |
-
-The tiny, classic Iris dataset is useful for implementation parity, not substantive finance research.
+The official data have not been executed in this revision yet. Run the full finance workflow to obtain actual metrics and the bankruptcy evaluation plot. Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization.
 
 ## 2. Property valuation — expanding-window validation
 

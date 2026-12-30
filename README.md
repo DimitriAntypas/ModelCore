@@ -8,9 +8,9 @@ A transparent quantitative modeling toolkit implementing **K-nearest neighbors, 
 
 **Original developer: Dimitri Antypas.** ModelCore extends three original academic machine-learning notebooks into a unified research portfolio. Unlike an AutoML framework, the emphasis is on understanding and verifying the estimators themselves: objective functions, analytic derivatives, regularization, convergence and independent numerical parity with scikit-learn.
 
-| 3 algorithms implemented directly | 30,564 real benchmark records | 18 passing numerical tests | 6,000 held-out credit records |
+| 3 algorithms implemented directly | 37,233 records across source datasets | 18 previously passing numerical tests | 6,000 held-out credit records |
 | :--- | :--- | :--- | :--- |
-| KNN, ridge, logistic | Iris + property valuation + credit default | Finite differences, model parity, data integrity | Probability-focused default evaluation |
+| KNN, ridge, logistic | Corporate bankruptcy + property valuation + credit default | Finite differences, model parity, data integrity | Probability-focused default evaluation |
 
 ## Finance applications & results
 
@@ -18,13 +18,13 @@ A transparent quantitative modeling toolkit implementing **K-nearest neighbors, 
 |---|---|---:|---:|
 | **Credit default** (30,000 records) | Stratified 6,000-record holdout | **0.704 ROC-AUC**, 0.489 average precision | 0.500 AUC for training prior; 0.704 matched scikit-learn |
 | **Property valuation** (414 transactions) | Final 3 transaction-month groups, 128 records | **0.621 R²**, 8.14 RMSE | 13.24 RMSE for training mean |
-| **Iris classification** (150 records) | Stratified 30-record holdout | **93.33% accuracy** | 100% prediction agreement with matched KNN |
+| **Corporate bankruptcy** (6,819 records) | Stratified 20% holdout | Pending verified full-data run | Training prevalence and matched KNN |
 
 ![Credit default and property valuation holdout evaluation](finance_evaluation.png)
 
 The property model reduced RMSE by **38.5%** against the training-mean baseline, in the original dataset's target units (10,000 New Taiwan dollars per ping). The credit model achieved ROC-AUC **0.704**, average precision **0.489** and Brier score **0.148** (versus 0.172 for the training-prior baseline). Its recall at the illustrative 0.5 threshold was only 21.3%, so the probability metrics and calibration matter more than raw accuracy.
 
-The results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
+The corporate bankruptcy experiment uses historical Taiwanese financial indicators (1999–2009), not consumer payment records. Its results are pending full-data verification. The two previously recorded regression results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
 
 ## Methodology
 
@@ -41,7 +41,7 @@ flowchart LR
  G --> I["Metrics, residuals, calibration"]
 ```
 
-- **KNN:** batched squared Euclidean distances, multiclass vote probabilities, deterministic tie handling and 5-fold selection of k.
+- **KNN:** batched squared Euclidean distances, neighbor-vote bankruptcy risk scores, deterministic tie handling and 5-fold selection of k by average precision.
 - **Ridge regression:** multivariate squared-loss optimization with L2 regularization, an unpenalized intercept and chronological validation grouped by transaction month.
 - **Logistic regression:** numerically stable sigmoid and binary negative log-likelihood, L2 regularization, stratified cross-validation and probability metrics (ROC-AUC, average precision, Brier score, log loss and calibration).
 - **Optimization:** NumPy batch gradient descent with Armijo backtracking, analytic gradients, objective history, gradient-norm stopping and finite-difference verification.
@@ -50,6 +50,8 @@ flowchart LR
 ![Regularized gradient descent convergence and probability calibration](optimization_diagnostics.png)
 
 The matched ridge and logistic reference predictions differ from the direct NumPy models by less than 4 × 10⁻⁷ in their respective prediction/probability units. This is implementation validation, not a claim of superior predictive performance.
+
+The checked-in regression metrics and plots are from the prior verified run; rerun the benchmark for the complete three-study report and bankruptcy curves.
 
 See [mathematical derivations](METHODOLOGY.md), [the complete evaluation](RESULTS.md), [data sources and hashes](DATASETS.md) and [machine-readable metrics](metrics.json).
 
@@ -73,7 +75,7 @@ python datasets.py
 python benchmark.py --report out/results.json --plots --plot-dir out
 ```
 
-The downloader retrieves original public data from UCI and validates their SHA-256 checksums. Raw datasets are not rehosted here. An offline synthetic smoke experiment also exercises the workflow:
+The downloader retrieves original public data from UCI; existing spreadsheet digests are pinned, and the bankruptcy CSV digest is recorded with the run pending independent pinning. Raw datasets are not rehosted here. An offline synthetic smoke experiment also exercises the workflow:
 
 ```bash
 python benchmark.py --smoke --report out/smoke.json
@@ -91,13 +93,13 @@ Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples a
 | `test_models.py` | 18 mathematical correctness and validation tests |
 | `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
 | `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
-| `archive/` | Three original academic notebooks (author heading updated) |
+| `archive/` | Two original regression notebooks (author heading updated) |
 | `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; optional full evaluation on demand |
 
 ## Original project and portfolio extension
 
-**Original academic project developer: Dimitri Antypas.** The three academic notebooks retain their historical code, outputs and course context in [archive/](archive/), including their references to instructor-provided gradient-descent foundations.
+**Original academic project developer: Dimitri Antypas.** The two retained regression notebooks retain their historical code, outputs and course context in [archive/](archive/), including their references to instructor-provided gradient-descent foundations.
 
 ModelCore is maintained by Dimitri Antypas. The AI-assisted portfolio extension adds multivariate regularization, optimized training, numerical reference validation, finance datasets and reproducible evaluation. The original course notebook results and new portfolio experiments are intentionally kept separate.
 
-The historical credit-card data, small real-estate sample and fixed holdout splits limit external validity. The project is educational; no production-risk, fair-lending, current-market or investment-performance claim is made. Dataset licensing and attribution are documented in [DATASETS.md](DATASETS.md).
+The historical credit-card and corporate bankruptcy data, small real-estate sample and fixed holdout splits limit external validity. Bankruptcy records lack firm identifiers and dates for grouped or chronological validation; the study is retrospective classification, not a validated forecasting horizon. The project is educational; no production-risk, fair-lending, current-market or investment-performance claim is made. Dataset licensing and attribution are documented in [DATASETS.md](DATASETS.md).

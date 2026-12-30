@@ -12,6 +12,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 DATASETS = {
+    "bankruptcy": {
+        "url": "https://archive.ics.uci.edu/static/public/572/taiwanese+bankruptcy+prediction.zip",
+        "filename": "data.csv",
+        "sha256": None,  # Record the actual source digest; pin after independent verification.
+        "doi": "https://doi.org/10.24432/C5004D",
+    },
     "credit": {
         "url": "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip",
         "filename": "default of credit card clients.xls",
@@ -41,13 +47,26 @@ def require_dataset(name, data_dir=ROOT/"data", download=False):
             archive = response.read()
         with zipfile.ZipFile(io.BytesIO(archive)) as zf:
             payload = zf.read(info["filename"])
-        if checksum(payload) != info["sha256"]:
+        if info["sha256"] is not None and checksum(payload) != info["sha256"]:
             raise ValueError(f"{name}: source file checksum changed; inspect upstream data.")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(payload)
-    if checksum(path.read_bytes()) != info["sha256"]:
+    if info["sha256"] is not None and checksum(path.read_bytes()) != info["sha256"]:
         raise ValueError(f"{name}: source spreadsheet SHA-256 differs from recorded version")
     return path
+
+
+def load_bankruptcy(data_dir=ROOT/"data", download=False):
+    """Historical corporate distress labels and financial indicators."""
+    frame = pd.read_csv(require_dataset("bankruptcy", data_dir, download))
+    frame.columns = frame.columns.str.strip()
+    target = "Bankrupt?"
+    if frame.shape != (6819, 96) or target not in frame:
+        raise ValueError("Unexpected bankruptcy dataset schema")
+    if set(frame[target].unique()) != {0, 1} or frame[target].sum() != 220:
+        raise ValueError("Unexpected bankruptcy class labels")
+    features = frame.drop(columns=[target])
+    return features.to_numpy(dtype=float), frame[target].to_numpy(dtype=int), features.columns.tolist()
 
 
 def load_credit(data_dir=ROOT/"data", download=False):
