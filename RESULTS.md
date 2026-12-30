@@ -61,6 +61,8 @@ The five-fold out-of-fold training scores select each cost-minimizing threshold 
 | 20:1 | 7.84% | 33 | 11 | 106 | 75.0% | 23.7% | 326 | 880 |
 | 50:1 | 1.96% | 43 | 1 | 475 | 97.7% | 8.3% | 525 | 2200 |
 
+![Bankruptcy recall and false-positive rate by assumed error cost](bankruptcy_decisions.svg)
+
 **Primary 20:1 scenario:** threshold 4/51 = 7.84%, recall 75%, precision 23.7%, specificity 92.0%, balanced accuracy 83.5%, and 139 of 1,364 observations flagged (10.2%). The fixed 0.5 rule flags none. The selected rule costs 326 illustrative units versus 880 for flag-none/default and 1,320 for flag-all, a 63.0% reduction versus the default. These are hypothetical normalized error costs, not measured financial savings.
 
 The original holdout has already been examined, making this a retrospective extension rather than fresh independent confirmation. The training out-of-fold scores are used for selection and not unbiased validation; actual exposures, review costs, calibration and external or temporal validation are needed before real decisions. The complete confusion counts and all baselines are recorded in [metrics.json](metrics.json).
@@ -123,9 +125,9 @@ Recorded runner environment: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, scikit-l
 
 ## Limitations
 
-- The portfolio uses one held-out partition per dataset; descriptive bootstrap intervals do not account for model training, hyperparameter selection or geographic/time dependence.
+- The evaluation uses one held-out partition per dataset; descriptive bootstrap intervals do not account for model training, hyperparameter selection or geographic/time dependence.
 - The bankruptcy study is retrospective, has no firm/date identifiers for grouped or chronological testing, and detects no bankruptcies at the default threshold. The alternative training-selected threshold improves retrospective recall, but has false alarms and relies on assumed costs.
 - The credit study uses historical observations from a single population/time period; no modern or out-of-time credit validation, fairness/deployment review, economic cost matrix or external calibration study is claimed.
 - The property data cover one locality, a small historical sample and limited explanatory factors.
 - Matched-reference parity is not evidence that custom code is generally faster, better or more production-ready than scikit-learn.
-- Original assignment datasets and results are archived separately. No official competition scores or professional investment outcomes are claimed.
+- Archived examples are separate from the financial evaluations. No official competition scores or professional investment outcomes are claimed.

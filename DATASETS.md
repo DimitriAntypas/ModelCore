@@ -1,6 +1,6 @@
 # Dataset sources and provenance
 
-The source datasets remain with their original publishers; raw credit records and property data are not redistributed in this repository. The downloader checks pinned SHA-256 hashes of all original UCI source files. The 30 December 2026 GitHub Actions experiment downloaded the files from official UCI links.
+The source datasets remain with their original publishers; raw bankruptcy, credit and property records are not redistributed in this repository. The downloader checks pinned SHA-256 hashes of all original UCI source files. The 30 December 2026 GitHub Actions experiment downloaded the files from official UCI links.
 
 | Experiment | Source | Records | Features used | Evaluation |
 |---|---|---:|---:|---|
@@ -20,7 +20,7 @@ The source datasets remain with their original publishers; raw credit records an
 python datasets.py
 ```
 
-The script downloads each archive from UCI, extracts the specified file and stores it in the ignored local `data/` directory. All three source files are checked against pinned SHA-256 values; the bankruptcy CSV is also schema-validated and its actual digest is recorded by the benchmark. Users with the spreadsheet already downloaded can place it there manually. A changed source hash causes a clear failure instead of silently evaluating different data.
+The script downloads each archive from UCI, extracts the specified file and stores it in the ignored local `data/` directory. All three source files are checked against pinned SHA-256 values; the bankruptcy CSV is also schema-validated and its actual digest is recorded by the benchmark. Users with a source file already downloaded can place it there manually. A changed source hash causes a clear failure instead of silently evaluating different data.
 
 | Source file | Recorded SHA-256 |
 |---|---|
@@ -28,6 +28,6 @@ The script downloads each archive from UCI, extracts the specified file and stor
 | default of credit card clients.xls | `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933` |
 | Real estate valuation data set.xlsx | `597d72fcc6c0539e6035a033ddb387db48fff3fb1f3c98fee31fe081c64a9059` |
 
-## Original notebooks
+## Archived examples
 
-The [archive](archive/) preserves the original academic notebooks and their historical outputs, including the introductory Ames Housing and UCI Heart Disease exercises. Those original results are not the portfolio evaluation. The three financial datasets were deliberately selected to demonstrate quantitative-finance applications with reproducible validation, without suggesting health or lending decisions.
+The [archive](archive/) contains separate regression examples with their original source context and outputs. They are not part of the three financial evaluations reported in [RESULTS.md](RESULTS.md).

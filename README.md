@@ -6,7 +6,7 @@
 
 A transparent quantitative modeling toolkit implementing **K-nearest neighbors, multivariate ridge regression, and binary logistic regression from first principles in NumPy**. The project demonstrates mathematical optimization, rigorous train/validation/test separation, statistical evaluation, reproducibility, and financial applications using public historical datasets.
 
-ModelCore focuses on the mathematics and behavior of each estimator rather than automated model selection. The implementations expose objective functions, analytical derivatives, regularization and convergence diagnostics, and are validated against corresponding scikit-learn models.
+ModelCore focuses on the mathematics and behavior of each estimator rather than black-box automated modeling. The implementations expose objective functions, analytical derivatives, regularization and convergence diagnostics, and are validated against corresponding scikit-learn models.
 
 | 3 algorithms implemented directly | 37,233 records across source datasets | 23 passing numerical tests | 6,000 held-out credit records |
 | :--- | :--- | :--- | :--- |
@@ -30,15 +30,19 @@ The corporate bankruptcy experiment uses historical Taiwanese financial indicato
 
 The standard 0.5 threshold serves as a baseline. A separate cost-sensitive rule selects a threshold from training-only out-of-fold scores, minimizing `FP + r × FN` for assumed missed-bankruptcy/false-alarm cost ratios of 1, 5, 10, 20 and 50. The illustrative primary scenario is 20:1, not a measured monetary loss. The holdout was previously examined; this policy evaluation is retrospective rather than fresh independent confirmation. At 20:1, training-only selection gives a 7.84% threshold (4 of 51 neighbors), detecting 33 of 44 bankruptcies (75% recall), with 106 false alarms and 23.7% precision. Balanced accuracy rises from 50.0% to 83.5%. Illustrative cost falls from 880 to 326 units (63.0% lower). The ranking model and its AUC are unchanged. See [the validation run](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546) and [full sensitivity analysis](RESULTS.md#cost-sensitive-decision-extension).
 
+![Bankruptcy recall and false-positive rate by assumed error cost](bankruptcy_decisions.svg)
+
 ## Methodology
 
 ```mermaid
 flowchart LR
- A["Raw dataset"] --> B["Fixed external holdout"]
- B --> C["Training folds"]
+ A["Raw dataset"] --> B["Fixed holdout split"]
+ A --> C["Training partition and folds"]
  C --> D["Fit scaler within each fold"]
  D --> E["Select k or L2 via CV"]
+ E --> J["Select KNN threshold on training OOF scores"]
  E --> F["Refit NumPy estimator"]
+ J --> G
  B --> G["Evaluate only after selection"]
  F --> G
  G --> H["Matched scikit-learn and dummy baseline"]
@@ -49,7 +53,7 @@ flowchart LR
 - **Ridge regression:** multivariate squared-loss optimization with L2 regularization, an unpenalized intercept and chronological validation grouped by transaction month.
 - **Logistic regression:** numerically stable sigmoid and binary negative log-likelihood, L2 regularization, stratified cross-validation and probability metrics (ROC-AUC, average precision, Brier score, log loss and calibration).
 - **Optimization:** NumPy batch gradient descent with Armijo backtracking, analytic gradients, objective history, gradient-norm stopping and finite-difference verification.
-- **Leakage-aware evaluation:** training-only median imputation and standardization in each fold; independent holdout label access only for final evaluation.
+- **Leakage-aware evaluation:** training-only median imputation and standardization in each fold; holdout labels excluded from parameter and threshold fitting. The bankruptcy policy uses a previously examined holdout and is reported retrospectively.
 
 ![Regularized gradient descent convergence and probability calibration](optimization_diagnostics.png)
 
@@ -99,9 +103,13 @@ Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples a
 | `test_models.py` | 23 mathematical correctness and validation tests |
 | `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
 | `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
-| `archive/` | Archived regression examples |
+| `archive/` | Archived regression examples and source context |
 | `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; full evaluation on pull requests and main pushes, also available on demand |
 
 ## Limitations
 
 The historical credit-card and corporate bankruptcy data, small real-estate sample and fixed holdout splits limit external validity. Bankruptcy records lack firm identifiers and dates for grouped or chronological validation; the study is retrospective classification, not a validated forecasting horizon. The project is educational; no production-risk, fair-lending, current-market or investment-performance claim is made. Dataset licensing and attribution are documented in [DATASETS.md](DATASETS.md).
+
+## Licensing
+
+See [LICENSE.md](LICENSE.md) for the software reuse status. Third-party datasets and dependencies retain their respective licenses.

@@ -204,6 +204,8 @@ def knn_experiment(data_dir=ROOT/"data", smoke=False):
                                    algorithm="brute").fit(tr,ytr)
     p,r=model.predict_proba(te)[:,1],reference.predict_proba(te)[:,1]
     prior=np.repeat(ytr.mean(),len(yte))
+    fpr,tpr,_=roc_curve(yte,p,drop_intermediate=False)
+    precision,recall,_=precision_recall_curve(yte,p)
     return {
         "dataset":dataset,"rows":len(X),"features":X.shape[1],"feature_names":names,
         "training_rows":len(tr),"holdout_rows":len(te),"split":"Stratified 80/20, seed 42",
@@ -216,6 +218,8 @@ def knn_experiment(data_dir=ROOT/"data", smoke=False):
         "max_probability_difference":float(np.max(np.abs(p-r))),
         "average_precision_bootstrap_95_ci":bootstrap_ci(yte,p,average_precision_score),
         "decision_study":bankruptcy_decision_study(policies,yte,p),
+        "evaluation_curves":{"roc":{"fpr":fpr.tolist(),"tpr":tpr.tolist()},
+                             "precision_recall":{"recall":recall.tolist(),"precision":precision.tolist()}},
     }, {"truth":yte,"custom":p,"reference":r}
 
 

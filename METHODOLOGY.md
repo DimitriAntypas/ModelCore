@@ -1,6 +1,6 @@
 # Mathematical methodology
 
-The portfolio extension uses three independent estimators implemented directly in [models.py](models.py) with NumPy. scikit-learn supplies dataset access, split protocols, evaluation metrics and reference estimators; it is not used to fit the custom models.
+ModelCore uses three independent estimators implemented directly in [models.py](models.py) with NumPy. scikit-learn supplies split protocols, synthetic smoke-test datasets, evaluation metrics and reference estimators; it is not used to fit the custom models.
 
 ## 1. Preprocessing
 
@@ -63,14 +63,14 @@ $$J(\theta_t-\eta_t g_t)\leq J(\theta_t)-c\eta_t\lVert g_t\rVert_2^2,\quad c=10^
 
 Halve the step if the criterion fails, cautiously expand the previous accepted step, and stop on gradient norm tolerance, iteration cap or a stalled line search. The implementation records the objective sequence and final convergence diagnostics.
 
-Numerical tests check both analytic gradients with central finite differences, stable sigmoid and loss evaluation, optimizer descent, exact recovery of a noiseless regression, matched reference prediction/probability parity, deterministic KNN ties, train-only standardization and temporal group separation.
+Numerical tests check both analytic gradients with central finite differences, stable sigmoid and loss evaluation, optimizer descent, exact recovery of a noiseless regression, matched reference prediction/probability parity, deterministic KNN ties, train-only standardization, temporal group separation, out-of-fold coverage and decision-cost calculations.
 
 ## 6. Interpretation and boundaries
 
 Parity against a matched scikit-learn model is a correctness test, not a claim of predictive superiority. The dummy models provide predictive baselines (training mean property value, training bankruptcy prevalence, and training default prevalence). The 250-resample bootstrap uses fixed holdout rows and a fixed fitted model, providing descriptive conditional uncertainty; it does not incorporate model-selection uncertainty or temporal/spatial dependence.
 
-These are historical academic benchmarks, not current financial forecasts, production credit scores, or a recommendation to approve or deny credit.
+These are historical research benchmarks, not current financial forecasts, production credit scores, or a recommendation to approve or deny credit.
 
 ## Bankruptcy decision threshold
 
-For each of five stratified training folds, refit preprocessing and KNN using only that fold's training rows, then obtain neighbor-vote scores for the validation rows. Use the pooled out-of-fold scores to choose a threshold minimizing FP + r × FN, where one false alarm costs one hypothetical unit and a missed bankruptcy costs r units. Evaluate r in {1, 5, 10, 20, 50}, designating r=20 as the illustrative primary scenario before the new results are available. Ties favor the highest threshold; candidate rules include flagging all and flagging none. Freeze the threshold before scoring the holdout, and report confusion counts, recall, precision, specificity, balanced accuracy and normalized cost against the 0.5, flag-all and flag-none rules. Hyperparameter selection and threshold fitting share training folds; the training OOF cost is not an unbiased estimate of final performance. The earlier holdout has already been inspected and is used retrospectively; external validation and real cost inputs are needed for any deployment claim.
+For each of five stratified training folds, refit preprocessing and KNN using only that fold's training rows, then obtain neighbor-vote scores for the validation rows. Use the pooled out-of-fold scores to choose a threshold minimizing FP + r × FN, where one false alarm costs one hypothetical unit and a missed bankruptcy costs r units. Evaluate r in {1, 5, 10, 20, 50}, with r=20 designated as the illustrative primary scenario before policy evaluation. Ties favor the highest threshold; candidate rules include flagging all and flagging none. Freeze the threshold before scoring the holdout, and report confusion counts, recall, precision, specificity, balanced accuracy and normalized cost against the 0.5, flag-all and flag-none rules. Hyperparameter selection and threshold fitting share training folds; the training OOF cost is not an unbiased estimate of final performance. The earlier holdout has already been inspected and is used retrospectively; external validation and real cost inputs are needed for any deployment claim.
