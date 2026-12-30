@@ -49,6 +49,10 @@ Average precision is 11.2 times the prevalence-only baseline. The descriptive fi
 
 Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization. See the [recorded evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52756310657/artifacts/18242859467) for the actual bankruptcy ROC and precision–recall curves.
 
+### Cost-sensitive decision extension
+
+A training-only out-of-fold threshold policy has been added. Measured comparison with the original 0.5 rule will be recorded after validation. Ratios are illustrative and no actual monetary losses are observed. The original holdout has already been examined.
+
 ## 2. Property valuation — expanding-window validation
 
 414 historical transactions, 5 property/location predictors. The model trains on 286 observations in the first nine distinct transaction-month groups and retains all 128 observations in the final three groups for out-of-time evaluation. Four earlier expanding-window folds select the regularization strength by RMSE. Value units are 10,000 NTD per ping, not USD.

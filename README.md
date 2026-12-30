@@ -26,6 +26,10 @@ The property model reduced RMSE by **38.5%** against the training-mean baseline,
 
 The corporate bankruptcy experiment uses historical Taiwanese financial indicators (1999–2009), not consumer payment records. On the 1,364-record holdout (44 bankruptcies), KNN achieved ROC-AUC 0.921 and average precision 0.362 versus 0.0323 for the prevalence-only baseline. The selected k was 51, the largest candidate in the tested grid; larger values remain unexplored. Neighbor-vote probabilities matched scikit-learn exactly. At the illustrative 0.5 threshold it detected **zero bankruptcies**: this is a risk-ranking experiment, not a validated decision rule. All three results come from historical public research data, not simulated or live investment performance. They demonstrate statistical modeling, risk estimation and validation; they are **not** a production lending or valuation tool.
 
+## Bankruptcy decision policy
+
+The original 0.5 threshold is retained as a comparator. A separate cost-sensitive rule selects a threshold from training-only out-of-fold scores, minimizing `FP + r × FN` for assumed missed-bankruptcy/false-alarm cost ratios of 1, 5, 10, 20 and 50. The illustrative primary scenario is 20:1, not a measured monetary loss. The original holdout has already been inspected, so this is a retrospective extension, not new independent confirmation. New policy results will be published after the real-data run.
+
 ## Methodology
 
 ```mermaid

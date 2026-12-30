@@ -9,7 +9,8 @@ from sklearn.linear_model import Ridge, LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from models import (Standardizer,KNNClassifier,LinearRegressor,LogisticClassifier,
                     linear_loss_grad,logistic_loss_grad,sigmoid,gradient_descent)
-from benchmark import temporal_indices
+from benchmark import (temporal_indices, decision_metrics, select_cost_threshold,
+                       knn_oof_scores, bankruptcy_decision_study)
 
 
 class TestNumerics(unittest.TestCase):
@@ -140,6 +141,40 @@ class TestChronology(unittest.TestCase):
         self.assertEqual(len(np.unique(month[te])),3)
         for a,b in folds:
             self.assertLess(month[tr][a].max(),month[tr][b].min())
+
+
+class TestBankruptcyDecision(unittest.TestCase):
+    def test_confusion_and_cost(self):
+        d=decision_metrics([0,0,1,1],[.1,.3,.2,.4],.25,20)
+        self.assertEqual((d["tp"],d["fp"],d["fn"],d["tn"]),(1,1,1,1))
+        self.assertEqual(d["cost"],21)
+        self.assertEqual(d["recall"],.5)
+
+    def test_cost_selection_and_ties(self):
+        y=[0,0,1,1]; p=[.1,.3,.2,.4]
+        self.assertEqual(select_cost_threshold(y,p,20)["threshold"],.2)
+        self.assertEqual(select_cost_threshold(y,p,1)["threshold"],.4)
+
+    def test_flag_none_possible_even_with_score_one(self):
+        d=select_cost_threshold([0,0],[1.,1.],20)
+        self.assertGreater(d["threshold"],1.)
+        self.assertEqual(d["cost"],0)
+
+    def test_oof_coverage_and_no_self_neighbors(self):
+        X=np.array([[0.],[1.],[10.],[11.]])
+        y=np.array([0,1,0,1])
+        folds=[(np.array([2,3]),np.array([0,1])),
+               (np.array([0,1]),np.array([2,3]))]
+        np.testing.assert_allclose(knn_oof_scores(X,y,folds,1),[0,0,1,1])
+        with self.assertRaises(ValueError):
+            knn_oof_scores(X,y,folds[:1],1)
+
+    def test_holdout_evaluation_does_not_reselect(self):
+        ratios=(1,5,10,20,50)
+        policies=[select_cost_threshold([0,1],[.1,.2],r) for r in ratios]
+        study=bankruptcy_decision_study(policies,[0,1],[.9,.1])
+        for row,chosen in zip(study["scenarios"],policies):
+            self.assertEqual(row["holdout_selected"]["threshold"],chosen["threshold"])
 
 
 if __name__=="__main__":

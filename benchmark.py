@@ -115,6 +115,72 @@ def bootstrap_ci(y, p, metric, *, draws=250, seed=SEED):
             "resamples":len(values),"method":"IID holdout-row percentile bootstrap"}
 
 
+# Illustrative relative costs, not observed financial losses.
+BANKRUPTCY_COST_RATIOS = (1, 5, 10, 20, 50)
+PRIMARY_BANKRUPTCY_COST_RATIO = 20
+
+
+def decision_metrics(y, p, threshold, missed_cost=20):
+    """Evaluate a fixed review rule with one cost unit per false alarm."""
+    y, p = np.asarray(y), np.asarray(p, dtype=float)
+    if (y.ndim != 1 or p.shape != y.shape or len(y) == 0
+            or not np.isin(y, [0, 1]).all() or not np.isfinite(p).all()
+            or np.any((p < 0) | (p > 1)) or not np.isfinite(threshold)
+            or threshold < 0 or not np.isfinite(missed_cost) or missed_cost <= 0):
+        raise ValueError("Invalid binary decision inputs")
+    flag = p >= threshold
+    tp = int(np.sum(flag & (y == 1)))
+    fp = int(np.sum(flag & (y == 0)))
+    fn = int(np.sum(~flag & (y == 1)))
+    tn = int(np.sum(~flag & (y == 0)))
+    return {"threshold": float(threshold), "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "recall": tp / max(tp + fn, 1), "precision": tp / max(tp + fp, 1),
+            "specificity": tn / max(tn + fp, 1),
+            "balanced_accuracy": .5 * (tp / max(tp + fn, 1) + tn / max(tn + fp, 1)),
+            "flagged_rate": (tp + fp) / len(y),
+            "cost": float(missed_cost * fn + fp), "cost_per_record": float((missed_cost * fn + fp) / len(y))}
+
+
+def select_cost_threshold(y, p, missed_cost):
+    """Minimize empirical cost on training OOF scores only; ties prefer fewer alerts."""
+    p = np.asarray(p, dtype=float)
+    candidates = np.unique(np.r_[0., p, np.nextafter(1., 2.)])
+    rows = [decision_metrics(y, p, t, missed_cost) for t in candidates]
+    return min(rows, key=lambda row: (row["cost"], -row["threshold"]))
+
+
+def knn_oof_scores(X, y, folds, k):
+    """Each training row is scored by a model and scaler not fitted on that row."""
+    scores = np.full(len(y), np.nan)
+    seen = np.zeros(len(y), dtype=int)
+    for tr, va in folds:
+        if np.intersect1d(tr, va).size:
+            raise ValueError("Overlapping training and validation folds")
+        scaler = Standardizer()
+        model = KNNClassifier(k).fit(scaler.fit_transform(X[tr]), y[tr])
+        scores[va] = model.predict_proba(scaler.transform(X[va]))[:, 1]
+        seen[va] += 1
+    if not np.all(seen == 1) or not np.isfinite(scores).all():
+        raise ValueError("Expected exactly one OOF prediction per training observation")
+    return scores
+
+
+def bankruptcy_decision_study(policies, yte, p):
+    """Fit each illustrative cost policy on training OOF data; evaluate fixed policies."""
+    scenarios = []
+    for ratio, chosen in zip(BANKRUPTCY_COST_RATIOS, policies):
+        scenarios.append({"missed_cost_ratio": ratio, "training_oof": chosen,
+                          "holdout_selected": decision_metrics(yte, p, chosen["threshold"], ratio),
+                          "holdout_default": decision_metrics(yte, p, .5, ratio),
+                          "holdout_flag_none": decision_metrics(yte, p, np.nextafter(1., 2.), ratio),
+                          "holdout_flag_all": decision_metrics(yte, p, 0., ratio)})
+    return {"selection": "Minimize FN*ratio + FP on training-only five-fold OOF scores",
+            "primary_missed_cost_ratio": PRIMARY_BANKRUPTCY_COST_RATIO,
+            "cost_units": "Illustrative normalized units; no actual exposures or monetary losses",
+            "validation_scope": "Retrospective extension; original holdout was previously examined",
+            "scenarios": scenarios}
+
+
 def knn_experiment(data_dir=ROOT/"data", smoke=False):
     """Non-parametric corporate bankruptcy risk scores; no holdout tuning."""
     if smoke:
@@ -128,6 +194,9 @@ def knn_experiment(data_dir=ROOT/"data", smoke=False):
     Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.2,random_state=SEED,stratify=y)
     folds=list(StratifiedKFold(n_splits=5,shuffle=True,random_state=SEED).split(Xtr,ytr))
     k,cv=choose_parameter("knn",Xtr,ytr,folds,K_GRID)
+    oof=knn_oof_scores(Xtr,ytr,folds,k)
+    # Select the policies before producing any holdout predictions.
+    policies=[select_cost_threshold(ytr,oof,ratio) for ratio in BANKRUPTCY_COST_RATIOS]
     scaler=Standardizer()
     tr,te=scaler.fit_transform(Xtr),scaler.transform(Xte)
     model=KNNClassifier(k).fit(tr,ytr)
@@ -146,6 +215,7 @@ def knn_experiment(data_dir=ROOT/"data", smoke=False):
         "prediction_agreement":float(np.mean((p>=.5)==(r>=.5))),
         "max_probability_difference":float(np.max(np.abs(p-r))),
         "average_precision_bootstrap_95_ci":bootstrap_ci(yte,p,average_precision_score),
+        "decision_study":bankruptcy_decision_study(policies,yte,p),
     }, {"truth":yte,"custom":p,"reference":r}
 
 
