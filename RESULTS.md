@@ -1,6 +1,6 @@
 # ModelCore evaluation
 
-**Recorded full-data run:** 30 December 2026. [GitHub Actions validation](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546) reproduced all three historical finance experiments on their official datasets. [Evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) contains the full report and generated figures.
+**Recorded full-data run:** 30 December 2026. [GitHub Actions validation](https://github.com/DimitriAntypas/ModelCore/actions/runs/52766248365) reproduced all three historical financial experiments on their official datasets. The full report and bankruptcy curve coordinates are checked into [metrics.json](metrics.json); figures are stored in the repository.
 
 ## Executive results
 
@@ -10,7 +10,7 @@
 | Property ridge | 414 | 128 | L2 = 0.001 | 0.621 R² | 0.621 |
 | Credit default logistic | 30,000 | 6,000 | L2 = 0.01 | 0.704 ROC-AUC | 0.704 |
 
-All 23 unit tests passed. The recorded full benchmark completed in 15.84 seconds on GitHub Actions, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
+All 23 unit tests passed. The recorded full benchmark completed in 27.29 seconds on GitHub Actions, including data parsing, parameter selection, refitting, metrics and bootstrap (but excluding downloads and figure rendering). The project is designed to demonstrate model mathematics and reproducible validation, not to outperform mature library implementations of the same objectives.
 
 ![Holdout finance evaluation](finance_evaluation.png)
 
@@ -47,7 +47,9 @@ Average precision is 11.2 times the prevalence-only baseline. The descriptive fi
 
 **Important limitation:** at threshold 0.5 the model predicts no bankruptcies (0 of 44 detected; balanced accuracy 0.5). Raw accuracy therefore equals the naive baseline. Neighbor-vote fractions provide a risk-ranking score, not necessarily calibrated probabilities. The extension below selects thresholds on training data only using hypothetical relative costs. Deployment would still require calibration, real economic cost inputs and fresh external validation. No threshold was optimized on the holdout.
 
-Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization. See the [recorded evaluation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) for the actual bankruptcy ROC and precision–recall curves.
+Firm identifiers and dates are unavailable in the released table; a random split cannot establish out-of-time or firm-level generalization. The ROC and precision–recall curves below are drawn from the measured holdout curve coordinates. The matched reference predictions coincide exactly.
+
+![Corporate bankruptcy ROC and precision–recall curves](bankruptcy_evaluation.svg)
 
 ### Cost-sensitive decision extension
 
@@ -119,7 +121,7 @@ python datasets.py
 python benchmark.py --report out/results.json --plots --plot-dir out
 ```
 
-The checked-in [metrics.json](metrics.json) contains full CV fold scores, all holdout metrics, optimizer diagnostics and original source file hashes.
+The checked-in [metrics.json](metrics.json) contains full CV fold scores, all holdout metrics, bankruptcy curve coordinates, optimizer diagnostics and source file hashes.
 
 Recorded runner environment: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, SciPy 1.17.0; numerical-library thread count 1. Timings vary by machine.
 

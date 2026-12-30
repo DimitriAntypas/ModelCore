@@ -28,7 +28,7 @@ The corporate bankruptcy experiment uses historical Taiwanese financial indicato
 
 ## Bankruptcy decision policy
 
-The standard 0.5 threshold serves as a baseline. A separate cost-sensitive rule selects a threshold from training-only out-of-fold scores, minimizing `FP + r × FN` for assumed missed-bankruptcy/false-alarm cost ratios of 1, 5, 10, 20 and 50. The illustrative primary scenario is 20:1, not a measured monetary loss. The holdout was previously examined; this policy evaluation is retrospective rather than fresh independent confirmation. At 20:1, training-only selection gives a 7.84% threshold (4 of 51 neighbors), detecting 33 of 44 bankruptcies (75% recall), with 106 false alarms and 23.7% precision. Balanced accuracy rises from 50.0% to 83.5%. Illustrative cost falls from 880 to 326 units (63.0% lower). The ranking model and its AUC are unchanged. See [the validation run](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546) and [full sensitivity analysis](RESULTS.md#cost-sensitive-decision-extension).
+The standard 0.5 threshold serves as a baseline. A separate cost-sensitive rule selects a threshold from training-only out-of-fold scores, minimizing `FP + r × FN` for assumed missed-bankruptcy/false-alarm cost ratios of 1, 5, 10, 20 and 50. The illustrative primary scenario is 20:1, not a measured monetary loss. The holdout was previously examined; this policy evaluation is retrospective rather than fresh independent confirmation. At 20:1, training-only selection gives a 7.84% threshold (4 of 51 neighbors), detecting 33 of 44 bankruptcies (75% recall), with 106 false alarms and 23.7% precision. Balanced accuracy rises from 50.0% to 83.5%. Illustrative cost falls from 880 to 326 units (63.0% lower). The ranking model and its AUC are unchanged. See [the validation run](https://github.com/DimitriAntypas/ModelCore/actions/runs/52766248365) and [full sensitivity analysis](RESULTS.md#cost-sensitive-decision-extension).
 
 ![Bankruptcy recall and false-positive rate by assumed error cost](bankruptcy_decisions.svg)
 
@@ -61,7 +61,9 @@ The matched ridge and logistic reference predictions differ from the direct NumP
 
 ![KNN training-fold model selection](bankruptcy_cv.svg)
 
-All three experiments, including the bankruptcy decision policy, were reproduced on 30 December 2026 in [GitHub Actions](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546); the complete measured results are checked into `metrics.json`. The regression figures illustrate the same evaluation design. The [validation artifact](https://github.com/DimitriAntypas/ModelCore/actions/runs/52764018546/artifacts/18246657456) contains the newly generated ROC and precision–recall figures and the complete report; rerun the benchmark locally to regenerate them.
+![Corporate bankruptcy ROC and precision–recall curves](bankruptcy_evaluation.svg)
+
+All three experiments, including the bankruptcy decision policy, were reproduced on 30 December 2026 in [GitHub Actions](https://github.com/DimitriAntypas/ModelCore/actions/runs/52766248365). The complete measured results and bankruptcy curve coordinates are stored in [metrics.json](metrics.json). Figures are included directly in the repository; run the benchmark locally to regenerate evaluation plots.
 
 See [mathematical derivations](METHODOLOGY.md), [the complete evaluation](RESULTS.md), [data sources and hashes](DATASETS.md) and [machine-readable metrics](metrics.json).
 
@@ -103,6 +105,8 @@ Open the [interactive notebook](ModelCore.ipynb) for the derivations, examples a
 | `test_models.py` | 23 mathematical correctness and validation tests |
 | `ModelCore.ipynb` | Interactive, combined quantitative-modeling tutorial |
 | `METHODOLOGY.md`, `RESULTS.md`, `DATASETS.md` | Mathematical derivations, complete results and source attribution |
+| `bankruptcy_evaluation.svg`, `bankruptcy_decisions.svg`, `bankruptcy_cv.svg` | Permanent bankruptcy diagnostics from verified results |
+| `metrics.json` | Measured results and evaluation curve coordinates |
 | `archive/` | Archived regression examples and source context |
 | `.github/workflows/ci.yml` | Automated numerical tests and offline benchmark; full evaluation on pull requests and main pushes, also available on demand |
 
